@@ -23,7 +23,13 @@ def test_assessment_rules_still_apply():
     assert p.assess_not == ("期中考",)
 
 
-def test_prompt_is_shorter_than_v4():
-    from src.v4.planner import PLAN_PROMPT
+def test_examples_parse_and_agree_with_unit_cleaning():
+    import json
 
-    assert len(OPEN_PROMPT) < 0.8 * len(PLAN_PROMPT)
+    from src.v5.planner_open import EXAMPLES
+
+    assert "{query}" in OPEN_PROMPT and OPEN_PROMPT.rstrip().endswith("查詢：{query}")
+    for q, a in EXAMPLES:
+        d = json.loads(a)
+        p = to_plan(d, q, {"會計三", "政治二", "法律三"}, 0.0)
+        assert p.cond.must.get("unit", []) == d["unit"], q   # an example must not teach a unit the cleaner drops

@@ -13,6 +13,33 @@ from src.parsers.base import ConditionResult
 from src.v4.planner import ASPECTS, Plan, with_assessment
 from src.v5.slots import clean_units, extract
 
+# examples written for this prompt, none taken from the R-set, T1 or T2. They also lengthen the fixed
+# prefix past Ollama's cache checkpoint so that only the query is prefilled (LAB_NOTEBOOK 07:55)
+EXAMPLES = [
+    ("想找跟人工智慧倫理有關的課，最好老師教得清楚",
+     '{"need": "人工智慧倫理", "named_course": null, "named_teacher": null, "unit": [], "prefs": [{"aspect": "teaching", "want": "high"}], "intents": ["search"]}'),
+    ("陳大文的總體經濟學會點名嗎",
+     '{"need": "", "named_course": "總體經濟學", "named_teacher": "陳大文", "unit": [], "prefs": [{"aspect": "attendance", "want": "low"}], "intents": ["lookup", "review"]}'),
+    ("外院可以修會計系開的財務報表分析嗎",
+     '{"need": "財務報表分析", "named_course": null, "named_teacher": null, "unit": ["會計"], "prefs": [], "intents": ["search", "eligibility"]}'),
+    ("有沒有涼一點但真的學得到東西的通識",
+     '{"need": "", "named_course": null, "named_teacher": null, "unit": [], "prefs": [{"aspect": "workload", "want": "low"}, {"aspect": "usefulness", "want": "high"}], "intents": ["search"]}'),
+    ("想學 Python 爬蟲，資科系以外的人修得到嗎",
+     '{"need": "Python 爬蟲", "named_course": null, "named_teacher": null, "unit": [], "prefs": [], "intents": ["search", "eligibility"]}'),
+    ("想學韓文，有推薦的入門課嗎",
+     '{"need": "韓文入門", "named_course": null, "named_teacher": null, "unit": [], "prefs": [], "intents": ["search"]}'),
+    ("這學期必修很重，想找一門輕鬆的課",
+     '{"need": "", "named_course": null, "named_teacher": null, "unit": [], "prefs": [{"aspect": "workload", "want": "low"}], "intents": ["search"]}'),
+    ("政治系開的國際關係導論好過嗎",
+     '{"need": "", "named_course": "國際關係導論", "named_teacher": null, "unit": ["政治"], "prefs": [{"aspect": "difficulty", "want": "low"}], "intents": ["lookup", "review"]}'),
+    ("想修行銷但不想分組報告",
+     '{"need": "行銷", "named_course": null, "named_teacher": null, "unit": [], "prefs": [{"aspect": "group_work", "want": "low"}], "intents": ["search"]}'),
+    ("哪些通識很熱門、一階很難選上",
+     '{"need": "", "named_course": null, "named_teacher": null, "unit": [], "prefs": [{"aspect": "popularity", "want": "high"}], "intents": ["search", "enroll_chance"]}'),
+    ("這門要怎麼加簽，老師會回信嗎",
+     '{"need": "", "named_course": null, "named_teacher": null, "unit": [], "prefs": [], "intents": ["out_of_scope"]}'),
+]
+
 OPEN_PROMPT = """你是政大選課助理的查詢規劃器。把學生的一句話拆成 JSON：
 - need：想學的主題或內容，去掉時間、語言、學分、系所、課別、評價詞、老師名、課名；沒有就空字串。
 - named_course：明確提到的課名，沒有就 null。 named_teacher：明確提到的老師姓名，沒有就 null。
@@ -27,8 +54,10 @@ OPEN_PROMPT = """你是政大選課助理的查詢規劃器。把學生的一句
 {"need": "民法入門", "named_course": null, "named_teacher": null, "unit": ["法律"], "prefs": [], "intents": ["search", "eligibility"]}
 查詢：王小明的統計學甜嗎
 {"need": "", "named_course": "統計學", "named_teacher": "王小明", "unit": [], "prefs": [{"aspect": "grading", "want": "high"}], "intents": ["lookup", "review"]}
+""" + "\n".join(f"查詢：{q}\n{a}" for q, a in EXAMPLES) + """
 
 查詢：{query}"""
+
 
 OPEN_SCHEMA = {"type": "object", "properties": {
     "need": {"type": "string"}, "named_course": {"type": ["string", "null"]},
