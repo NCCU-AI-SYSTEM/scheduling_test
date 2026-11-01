@@ -48,6 +48,19 @@ def parse_json_object(text: str) -> dict | None:
     return d if isinstance(d, dict) else None
 
 
+def unload(model: str) -> None:
+    """Free the model's memory now. chat() keeps models for 30 min, and Ollama will not evict a
+    kept model to make room: the next model that does not fit waits out the 30 min while its
+    requests time out (v5 LAB_NOTEBOOK 2026/11/02 06:30). Call it before switching models."""
+    body = json.dumps({"model": model, "keep_alive": 0}).encode()
+    req = urllib.request.Request(f"{HOST}/api/generate", data=body, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            r.read()
+    except Exception:  # noqa: BLE001 - unloading a model that is not loaded is not an error
+        pass
+
+
 def chat(model: str, messages: list[dict], *, fmt: dict | str | None = None,
          tools: list[dict] | None = None, think: bool = False, temperature: float = 0.0,
          num_ctx: int = 8192, timeout: int = 600, retries: int = 4,

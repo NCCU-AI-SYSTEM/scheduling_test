@@ -24,6 +24,7 @@ from scripts.v5.make_plans import _with_rules, plan_row
 from src.eval.conditions import satisfies
 from src.parsers.base import ConditionResult
 from src.parsers.ollama_parser import sanitize
+from src.llm.ollama_http import unload
 from src.v4.planner import plan
 from src.v5.plan_diff import canonical, diff_conditions
 
@@ -34,7 +35,14 @@ PLANS = ROOT / "data" / "v5" / "plans"
 def cached_plans(model: str, rows: list[dict], workers: int, units: set[str] | None = None) -> dict[str, dict]:
     """units given: the open-field planner (src/v5/planner_open.py) instead of the v4 one."""
     PLANS.mkdir(parents=True, exist_ok=True)
-    path = PLANS / f"t1_{_slug(model)}{'.open' if units is not None else ''}.jsonl"
+    tag = ""
+    if units is not None:   # the open prompt changes between runs; a stale cache would score the old one
+        import hashlib
+
+        from src.v5.planner_open import OPEN_PROMPT
+
+        tag = ".open_" + hashlib.sha1(OPEN_PROMPT.encode()).hexdigest()[:8]
+    path = PLANS / f"t1_{_slug(model)}{tag}.jsonl"
     # keyed by (qid, sentence): a regenerated draft keeps its qids but changes the sentences
     have = {}
     if path.exists():
@@ -101,7 +109,11 @@ def main() -> None:
         ruled = {qid: _with_rules(p, q[qid], "rules", units) for qid, p in plans.items() if qid in q}
         results[m] = score(rows, plans, metas)
         results[m + "+rules_u"] = score(rows, ruled, metas)
-        results[m + "+open"] = score(rows, cached_plans(m, rows, a.workers, units), metas)
+        # re-merge so a stricter clean_units applies to cached open plans too (closed dims are rules anyway)
+        opened = {qid: _with_rules(p, q[qid], "rules", units)
+                  for qid, p in cached_plans(m, rows, a.workers, units).items() if qid in q}
+        results[m + "+open"] = score(rows, opened, metas)
+        unload(m)   # the next model waits out keep_alive otherwise
     strata = sorted({s for v in results.values() for s in v})
     print(f"{'stratum':18s} " + " ".join(f"{k[:22]:>22s}" for k in results))
     for s in strata:
@@ -113,7 +125,8 @@ def main() -> None:
         print(f"{s:18s} " + " ".join(f"{c:>22s}" for c in cells))
     dest = ROOT / f"results/v5/{Path(a.gold).stem.replace('_draft', '')}_planner.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(json.dumps(results, ensure_ascii=False, indent=2))
+    old = json.loads(dest.read_text()) if dest.exists() else {}   # models can be scored in separate runs
+    dest.write_text(json.dumps(old | results, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

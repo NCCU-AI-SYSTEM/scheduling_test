@@ -17,14 +17,16 @@ OPEN_PROMPT = """你是政大選課助理的查詢規劃器。把學生的一句
 - need：想學的主題或內容，去掉時間、語言、學分、系所、課別、評價詞、老師名、課名；沒有就空字串。
 - named_course：明確提到的課名，沒有就 null。 named_teacher：明確提到的老師姓名，沒有就 null。
 - unit：學生要找某個系開的課時，填系所簡稱如 ["法律"]；學生在說自己是外院、外系、非本系、某系的人時不算，填 []。
-- prefs：軟性偏好，每項 {"aspect": ..., "want": "low" 或 "high"}。aspect 只能是 workload（負擔，涼＝low）、grading（給分，甜＝high）、difficulty（難度）、attendance（點名）、group_work（分組報告）、teaching（教學評價）、usefulness（實用）、popularity（熱門、好不好選）。
-- intents：可多選 search、lookup、review、eligibility、enroll_chance、compare、out_of_scope。
+- prefs：偏好 {"aspect", "want": "low"|"high"}，aspect 限 workload（涼＝low）、grading（甜＝high）、difficulty、attendance（點名）、group_work（分組）、teaching、usefulness、popularity（熱門）。
+- intents：search、lookup、review、eligibility、enroll_chance、compare、out_of_scope，可多選。
 
 範例
 查詢：週三下午有沒有不用分組的英文授課通識，不要早八
 {"need": "", "named_course": null, "named_teacher": null, "unit": [], "prefs": [{"aspect": "group_work", "want": "low"}], "intents": ["search"]}
 查詢：非法律系想修法律系開的民法入門
 {"need": "民法入門", "named_course": null, "named_teacher": null, "unit": ["法律"], "prefs": [], "intents": ["search", "eligibility"]}
+查詢：王小明的統計學甜嗎
+{"need": "", "named_course": "統計學", "named_teacher": "王小明", "unit": [], "prefs": [{"aspect": "grading", "want": "high"}], "intents": ["lookup", "review"]}
 
 查詢：{query}"""
 

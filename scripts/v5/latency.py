@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 
 from scripts.v4.run_e2e import load_r, ref_plan
-from src.llm.ollama_http import chat
+from src.llm.ollama_http import chat, unload
 from src.v4.planner import PLAN_PROMPT, PLAN_SCHEMA
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -82,11 +82,13 @@ def planner_only(a) -> None:
     for m in a.planners:
         out["gpu"][m] = bench_planner(m, queries, None, prompt, schema)
         print("gpu", m, json.dumps(out["gpu"][m]["total_ms"]), out["gpu"][m]["output_tokens_p50"])
+        unload(m)
     for t in a.cpu_threads:
         for m in a.cpu_planners:
             r = bench_planner(m, queries[: a.cpu_n], {"num_gpu": 0, "num_thread": t}, prompt, schema)
             out["cpu"][f"threads_{t}/{m}"] = r
             print("cpu", t, m, json.dumps(r["total_ms"]))
+            unload(m)
     dest = OUT.with_name(f"latency_planner_{a.planner_only}.json")
     dest.write_text(json.dumps(out, ensure_ascii=False, indent=2))
 

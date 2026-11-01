@@ -154,6 +154,10 @@ def clean_units(values: list[str], query: str, units: set[str]) -> list[str]:
         before, after = query[max(0, i - 1):i], query[i + len(v):]
         if before in ("非", "外") or after.startswith(_AFTER_SELF):
             continue
+        # the department must be named as one (法律系, 會計所); 政治學基礎, 心理學相關, 社會通識 are
+        # topics the open planner copied into unit on T1 (2026/11/02 07:05)
+        if not after.startswith(("系", "所", "學系")):
+            continue
         if any(v in u for u in units):
             out.append(v)
     return out

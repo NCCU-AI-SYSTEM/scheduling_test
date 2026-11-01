@@ -24,7 +24,7 @@
     "named_dual": false
   },
   "raw_query": false,
-  "search_ms_p50": 304.3,
-  "search_ms_p95": 401.2,
+  "search_ms_p50": 303.0,
+  "search_ms_p95": 396.2,
   "plan_s_p50": 0.185
 }

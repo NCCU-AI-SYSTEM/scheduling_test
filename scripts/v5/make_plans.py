@@ -141,6 +141,16 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
     queries = {r["qid"]: r["query"] for r in load_r()}
+    try:
+        _dispatch(a, ap, queries)
+    finally:
+        if a.cmd in ("sample", "open"):
+            from src.llm.ollama_http import unload
+
+            unload(a.base)   # the next model waits out keep_alive otherwise
+
+
+def _dispatch(a, ap, queries: dict[str, str]) -> None:
     if a.cmd == "rules":
         if not a.policy:
             ap.error("rules needs --policy rules|fill")

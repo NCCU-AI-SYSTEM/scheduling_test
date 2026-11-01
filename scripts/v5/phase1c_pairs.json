@@ -1,0 +1,122 @@
+[
+ {
+  "base": "v5_e4b_rulesu",
+  "cand": "v5_e4b_open2",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "v5_e4b_open",
+  "cand": "v5_e4b_open2",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "v5_e4b_rulesu",
+  "cand": "v5_e4b_open2",
+  "metric": "ndcg_class",
+  "group": "has_cond"
+ },
+ {
+  "base": "v5_e4b_open",
+  "cand": "v5_e4b_open2",
+  "metric": "ndcg_class",
+  "group": "has_cond"
+ },
+ {
+  "base": "v5_e4b_rulesu",
+  "cand": "v5_e4b_open2",
+  "metric": "mrr",
+  "group": "lookup"
+ },
+ {
+  "base": "v5_e4b_open",
+  "cand": "v5_e4b_open2",
+  "metric": "mrr",
+  "group": "lookup"
+ },
+ {
+  "base": "v5_e4b_rulesu",
+  "cand": "v5_e4b_open2",
+  "metric": "pref_align",
+  "group": "has_pref"
+ },
+ {
+  "base": "v5_e4b_open",
+  "cand": "v5_e4b_open2",
+  "metric": "pref_align",
+  "group": "has_pref"
+ },
+ {
+  "base": "v5_g12b_rulesu",
+  "cand": "v5_g12b_open2",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "v5_g12b_open",
+  "cand": "v5_g12b_open2",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "v5_g12b_rulesu",
+  "cand": "v5_g12b_open2",
+  "metric": "ndcg_class",
+  "group": "has_cond"
+ },
+ {
+  "base": "v5_g12b_open",
+  "cand": "v5_g12b_open2",
+  "metric": "ndcg_class",
+  "group": "has_cond"
+ },
+ {
+  "base": "v5_g12b_rulesu",
+  "cand": "v5_g12b_open2",
+  "metric": "mrr",
+  "group": "lookup"
+ },
+ {
+  "base": "v5_g12b_open",
+  "cand": "v5_g12b_open2",
+  "metric": "mrr",
+  "group": "lookup"
+ },
+ {
+  "base": "v5_g12b_rulesu",
+  "cand": "v5_g12b_open2",
+  "metric": "pref_align",
+  "group": "has_pref"
+ },
+ {
+  "base": "v5_g12b_open",
+  "cand": "v5_g12b_open2",
+  "metric": "pref_align",
+  "group": "has_pref"
+ },
+ {
+  "base": "v5_g12b_base",
+  "cand": "v5_e4b_open2_rr512",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "v5_g12b_base",
+  "cand": "v5_e4b_open2_rr512",
+  "metric": "ndcg_class",
+  "group": "has_cond"
+ },
+ {
+  "base": "v5_g12b_base",
+  "cand": "v5_e4b_open2_rr512",
+  "metric": "mrr",
+  "group": "lookup"
+ },
+ {
+  "base": "v5_g12b_base",
+  "cand": "v5_e4b_open2_rr512",
+  "metric": "pref_align",
+  "group": "has_pref"
+ }
+]
