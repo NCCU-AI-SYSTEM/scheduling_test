@@ -33,7 +33,8 @@ V4_CLAIMS = [
 def _pairs(arg: str) -> list[tuple[str, str, str, str]]:
     if not arg:
         return V4_CLAIMS
-    data = json.loads(Path(arg).read_text() if Path(arg).exists() else arg)
+    text = arg if arg.lstrip().startswith("[") else Path(arg).read_text()  # inline JSON is too long for a path
+    data = json.loads(text)
     return [(d["base"], d["cand"], d["metric"], d["group"]) for d in data]
 
 

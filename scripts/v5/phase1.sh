@@ -12,6 +12,7 @@ run() { stamp "run $1"; $PY -m scripts.v4.run_e2e run --name "$@" $COMMON >> "$L
 mkdir -p logs $OUTD
 
 for M in gemma4:12b gemma4:e4b; do
+  [ -n "$SKIP_PLANS" ] && break
   stamp "plans $M"
   $PY -m scripts.v5.make_plans rules --base $M --policy rules >> "$LOG" 2>&1
   $PY -m scripts.v5.make_plans rules --base $M --policy fill >> "$LOG" 2>&1
@@ -22,6 +23,9 @@ for M in gemma4:12b gemma4:e4b; do
   $PY -m scripts.v5.make_plans vote --base $M --n 3 --min-agree 2 --policy rules --units >> "$LOG" 2>&1
 done
 
+# planners stay resident for 30 min after sampling (keep_alive) and leave no room for e5 and the
+# reranker: the first attempt (04:07) died with CUDA OOM
+ollama stop gemma4:12b; ollama stop gemma4:e4b
 for T in g12b:gemma4_12b e4b:gemma4_e4b; do
   S=${T%%:*}; P=${T##*:}
   run v5_${S}_base   --planner $P --named-fix
