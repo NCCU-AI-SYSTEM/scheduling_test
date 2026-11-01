@@ -31,9 +31,10 @@ ROOT = Path(__file__).resolve().parents[2]
 PLANS = ROOT / "data" / "v5" / "plans"
 
 
-def cached_plans(model: str, rows: list[dict], workers: int) -> dict[str, dict]:
+def cached_plans(model: str, rows: list[dict], workers: int, units: set[str] | None = None) -> dict[str, dict]:
+    """units given: the open-field planner (src/v5/planner_open.py) instead of the v4 one."""
     PLANS.mkdir(parents=True, exist_ok=True)
-    path = PLANS / f"t1_{_slug(model)}.jsonl"
+    path = PLANS / f"t1_{_slug(model)}{'.open' if units is not None else ''}.jsonl"
     # keyed by (qid, sentence): a regenerated draft keeps its qids but changes the sentences
     have = {}
     if path.exists():
@@ -43,6 +44,10 @@ def cached_plans(model: str, rows: list[dict], workers: int) -> dict[str, dict]:
     todo = [r for r in rows if (r["qid"], r["query"]) not in have]
 
     def one(r: dict) -> dict:
+        if units is not None:
+            from src.v5.planner_open import plan_open
+
+            return plan_row(r["qid"], plan_open(r["query"], model, units)[0]) | {"query": r["query"]}
         return plan_row(r["qid"], plan(r["query"], model)) | {"query": r["query"]}
 
     with ThreadPoolExecutor(workers) as ex, path.open("a", encoding="utf-8") as f:
@@ -96,6 +101,7 @@ def main() -> None:
         ruled = {qid: _with_rules(p, q[qid], "rules", units) for qid, p in plans.items() if qid in q}
         results[m] = score(rows, plans, metas)
         results[m + "+rules_u"] = score(rows, ruled, metas)
+        results[m + "+open"] = score(rows, cached_plans(m, rows, a.workers, units), metas)
     strata = sorted({s for v in results.values() for s in v})
     print(f"{'stratum':18s} " + " ".join(f"{k[:22]:>22s}" for k in results))
     for s in strata:
@@ -105,7 +111,7 @@ def main() -> None:
             cells.append(f"J{d.get('condJ', float('nan')):.2f} E{d.get('exact', float('nan')):.2f} "
                          f"F{d.get('fp', float('nan')):.2f}")
         print(f"{s:18s} " + " ".join(f"{c:>22s}" for c in cells))
-    dest = ROOT / "results/v5/t1_planner.json"
+    dest = ROOT / f"results/v5/{Path(a.gold).stem.replace('_draft', '')}_planner.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(results, ensure_ascii=False, indent=2))
 

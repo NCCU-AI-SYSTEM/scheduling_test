@@ -133,12 +133,16 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--writer", default="gpt-oss:120b-cloud")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--seed", type=int, default=20261102)
+    ap.add_argument("--name", default="t1", help="output stem: t1 (dev, used to fix the rules) or t1b (test)")
     a = ap.parse_args()
     gold = [json.loads(x) for x in (ROOT / "data/v4/rset/r_gold.jsonl").open(encoding="utf-8")]
     topics = sorted({g["ref"]["need"] for g in gold if g.get("ref") and g["ref"]["need"].strip()})
     style = [g["query"] for g in gold if "{" not in g.get("template", "")]
-    specs = [s.to_dict() for s in sample_specs(load_struct().catalog, topics)]
-    rng = random.Random(20261102)
+    specs = [s.to_dict() for s in sample_specs(load_struct().catalog, topics, seed=a.seed)]
+    for s in specs:   # t1b ids must not collide with t1 ids in the plan caches
+        s["sid"] = s["sid"].replace("t1_", f"{a.name}_", 1)
+    rng = random.Random(a.seed)
 
     def one(s: dict) -> dict:
         items, verbatim = describe(s)
@@ -156,10 +160,10 @@ def main() -> None:
     with ThreadPoolExecutor(a.workers) as ex:
         rows = list(tqdm(ex.map(one, specs), total=len(specs)))
     OUT.mkdir(parents=True, exist_ok=True)
-    with (OUT / "t1_draft.jsonl").open("w", encoding="utf-8") as f:
+    with (OUT / f"{a.name}_draft.jsonl").open("w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    (OUT / "t1_review.html").write_text(review_page(rows), encoding="utf-8")
+    (OUT / f"{a.name}_review.html").write_text(review_page(rows), encoding="utf-8")
     bad = sum(not r["auto_ok"] for r in rows)
     print(f"wrote {len(rows)} rows, {bad} failed the format check after 3 tries ->", OUT)
 

@@ -111,7 +111,9 @@ def sample_specs(catalog: list, topics: list[str], seed: int = 20261102, min_mat
     """catalog items need .meta (src.eval.conditions format). Specs matching fewer than min_match
     courses are redrawn; distractors match the whole catalog by construction."""
     rng = random.Random(seed)
-    sessions = [x for c in catalog for x in c.meta.get("sessions", []) if x["end"] - x["start"] >= 2]
+    # weekday sessions only: DAYS has no 六 / 日, and weekend classes are a few special programmes
+    sessions = [x for c in catalog for x in c.meta.get("sessions", [])
+                if x["end"] - x["start"] >= 2 and 1 <= x["weekday"] <= len(DAYS)]
     out: list[Spec] = []
     for stratum, n in (strata or STRATA).items():
         made = tries = 0

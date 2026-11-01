@@ -35,14 +35,15 @@ def _pct(xs: list[float]) -> dict:
             "mean": round(float(a.mean()) * 1000, 1)}
 
 
-def bench_planner(model: str, queries: list[str], options: dict | None = None) -> dict:
+def bench_planner(model: str, queries: list[str], options: dict | None = None, prompt: str = PLAN_PROMPT,
+                  schema: dict = PLAN_SCHEMA) -> dict:
     """Ollama splits each call into load, prompt prefill and decode; the rest is HTTP and JSON."""
-    msg = lambda q: [{"role": "user", "content": PLAN_PROMPT.replace("{query}", q)}]  # noqa: E731
+    msg = lambda q: [{"role": "user", "content": prompt.replace("{query}", q)}]  # noqa: E731
     for q in queries[:WARMUP]:
-        chat(model, msg(q), fmt=PLAN_SCHEMA, options=options)
+        chat(model, msg(q), fmt=schema, options=options)
     tot, pre, dec, load, pt, ot, errs = [], [], [], [], [], [], 0
     for q in queries:
-        r = chat(model, msg(q), fmt=PLAN_SCHEMA, options=options)
+        r = chat(model, msg(q), fmt=schema, options=options)
         if r.error:
             errs += 1
             continue
@@ -72,6 +73,24 @@ def bench_search(search, plans, rows, cfg, identity) -> dict:
     return {k: _pct(v) for k, v in stages.items()}
 
 
+def planner_only(a) -> None:
+    from src.v5.planner_open import OPEN_PROMPT, OPEN_SCHEMA
+
+    prompt, schema = (OPEN_PROMPT, OPEN_SCHEMA) if a.planner_only == "open" else (PLAN_PROMPT, PLAN_SCHEMA)
+    queries = [r["query"] for r in load_r()][: a.n]
+    out = {"prompt": a.planner_only, "gpu": {}, "cpu": {}}
+    for m in a.planners:
+        out["gpu"][m] = bench_planner(m, queries, None, prompt, schema)
+        print("gpu", m, json.dumps(out["gpu"][m]["total_ms"]), out["gpu"][m]["output_tokens_p50"])
+    for t in a.cpu_threads:
+        for m in a.cpu_planners:
+            r = bench_planner(m, queries[: a.cpu_n], {"num_gpu": 0, "num_thread": t}, prompt, schema)
+            out["cpu"][f"threads_{t}/{m}"] = r
+            print("cpu", t, m, json.dumps(r["total_ms"]))
+    dest = OUT.with_name(f"latency_planner_{a.planner_only}.json")
+    dest.write_text(json.dumps(out, ensure_ascii=False, indent=2))
+
+
 def main() -> None:
     from src.rerankers.models import QwenReranker
     from src.retrievers.encoders import SPECS, Encoder
@@ -86,7 +105,12 @@ def main() -> None:
     ap.add_argument("--cpu-threads", type=int, nargs="*", default=[12, 4])
     ap.add_argument("--cpu-planners", nargs="*", default=["gemma4:e4b"])
     ap.add_argument("--cpu-n", type=int, default=30, help="CPU planner runs are slow; fewer queries")
+    ap.add_argument("--planner-only", default="", choices=["", "v4", "open"],
+                    help="only time the planner with this prompt (GPU and CPU), skip the search stages")
     a = ap.parse_args()
+    if a.planner_only:
+        planner_only(a)
+        return
 
     rows = load_r()[: a.n]
     out: dict = {"n_queries": len(rows), "load_s": {}}

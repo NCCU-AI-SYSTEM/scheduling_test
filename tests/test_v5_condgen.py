@@ -39,3 +39,9 @@ def test_same_seed_same_specs():
     a = sample_specs(CATALOG, ["行銷", "心理學"], strata={"multi": 5})
     b = sample_specs(CATALOG, ["行銷", "心理學"], strata={"multi": 5})
     assert [x.to_dict() for x in a] == [x.to_dict() for x in b]
+
+
+def test_weekend_sessions_are_skipped():
+    cat = CATALOG + [course(6, 9, 12), course(7, 9, 12)]
+    specs = sample_specs(cat, ["行銷"], min_match=1, strata={"period_code": 20})
+    assert all(s.must["weekday"][0] <= 5 for s in specs)

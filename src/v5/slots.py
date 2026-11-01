@@ -44,32 +44,60 @@ def _code_range(code: str) -> tuple[int, int] | None:
     return (min(_start_hour(i) for i in idx), max(_end_hour(i) for i in idx)) if idx else None
 
 
-def _clause_slots(text: str) -> dict:
-    """Weekday, hour range and language named in one clause (polarity decided by the caller)."""
-    out: dict = {}
-    days: set[int] = set()
+# A negation word belongs to the time mention right after it (不要早八, 不排在週五), else to the one
+# right before it (週五不要有課, 早八 不要). Clause-wide negation turned 週二下午…不要早八 into "not
+# Tuesday afternoon" on T1 (2026/11/02 04:50); the gap allowed is two characters (請別排早八, 週五想放假).
+_CUE = re.compile(r"不要有課|不要上課|別上課|不上課|不排在|沒有課|不要|不想|不是|避開|除了|以外|除外|不在|沒課|放假|"
+                  r"滿了|請別|(?<![性特類分區級個告差辨識])別|免|不")   # 性別議題 is not 別
+_GAP = 2
+
+
+def _mentions(text: str) -> list[tuple[int, int, dict]]:
+    """(start, end, slots) for every weekday or time expression in a clause."""
+    out: list[tuple[int, int, dict]] = []
     for m in _DAY_WORD.finditer(text):
         a = _day(m.group(1))
         b = _day(m.group(2)) if m.group(2) else a
-        days.update(range(min(a, b), max(a, b) + 1))
-    codes = [m.group(2) for m in _DAY_CODE.finditer(text)]
-    days.update(_day(m.group(1)) for m in _DAY_CODE.finditer(text))
-    codes += [m.group(1) for m in _WORD_CODE.finditer(text)]
-    codes += [m.group(1) for m in _LETTERS.finditer(text)] + [m.group(1) for m in _NODE.finditer(text)]
-    if days:
-        out["weekday"] = sorted(days)
-    ranges = [r for r in map(_code_range, codes) if r]
-    if not ranges:
-        rest = text
-        for word, rng in TIME_WORDS:   # 早八 before 早上; remove so it is not read twice
-            if word in rest:
-                ranges.append(rng)
-                rest = rest.replace(word, " ")
-    if ranges:
-        out["hour_range"] = [min(r[0] for r in ranges), max(r[1] for r in ranges)]
-    if _EN.search(text):
-        out["course_lang"] = ["英文"]
-    return out
+        out.append((m.start(), m.end(), {"weekday": list(range(min(a, b), max(a, b) + 1))}))
+    coded: list[tuple[int, int]] = []
+    for pat, day_group, code_group in ((_DAY_CODE, 1, 2), (_WORD_CODE, None, 1), (_LETTERS, None, 1),
+                                       (_NODE, None, 1)):
+        for m in pat.finditer(text):
+            rng = _code_range(m.group(code_group))
+            if rng is None:
+                continue
+            slots = {"hour_range": list(rng)}
+            if day_group:
+                slots["weekday"] = [_day(m.group(day_group))]
+            out.append((m.start(), m.end(), slots))
+            coded.append((m.start(), m.end()))
+    taken = list(coded)
+    for word, rng in TIME_WORDS:   # 早八 before 早上; a word inside a coded span (中午 56) is not read twice
+        for m in re.finditer(word, text):
+            if not any(s <= m.start() < e for s, e in taken):
+                out.append((m.start(), m.end(), {"hour_range": list(rng)}))
+                taken.append((m.start(), m.end()))
+    return sorted(out, key=lambda x: x[0])
+
+
+def _clause_slots(text: str) -> tuple[dict, dict]:
+    """(must, must_not) for weekday, hour range and language in one clause."""
+    ments = _mentions(text)
+    negated: set[int] = set()
+    for c in _CUE.finditer(text):
+        after = [i for i, (s, _, _) in enumerate(ments) if 0 <= s - c.end() <= _GAP]
+        before = [i for i, (_, e, _) in enumerate(ments) if 0 <= c.start() - e <= _GAP]
+        if after:
+            negated.add(after[0])
+        elif before:
+            negated.add(before[-1])
+    pos: dict = {}
+    neg: dict = {}
+    for i, (_, _, slots) in enumerate(ments):
+        _union(neg if i in negated else pos, slots)
+    if _EN.search(text):   # language keeps the clause rule: 不想修英文授課的 has the cue far from the word
+        (neg if NEGATIVE.search(text) else pos)["course_lang"] = ["英文"]
+    return pos, neg
 
 
 def _union(dst: dict, src: dict) -> None:
@@ -87,7 +115,9 @@ def extract(query: str) -> ConditionResult:
     must: dict = {}
     must_not: dict = {}
     for clause in _CLAUSE.split(q):
-        _union(must_not if NEGATIVE.search(clause) else must, _clause_slots(clause))
+        pos, neg = _clause_slots(clause)
+        _union(must, pos)
+        _union(must_not, neg)
     if _ZH.search(q):   # 不想修英文授課，有中文班的… asks for Chinese, not for "no English"
         must["course_lang"] = ["中文"]
         must_not.pop("course_lang", None)

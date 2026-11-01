@@ -57,6 +57,23 @@ def test_day_range_expands():
     assert extract("週一到週三晚上").must == {"weekday": [1, 2, 3], "hour_range": [18, 24]}
 
 
+# T1 sentences (gpt-oss phrasing) that broke the clause-wide negation of the first version
+@pytest.mark.parametrize("query,must,must_not", [
+    ("週二下午有2學分程式設計或網頁製作入門課嗎不要早八", {"weekday": [2], "hour_range": [13, 18], "point": 2.0},
+     {"hour_range": [8, 9]}),
+    ("星期四早上不要早八的3 學分數據分析課", {"weekday": [4], "hour_range": [8, 12], "point": 3.0}, {"hour_range": [8, 9]}),
+    ("禮拜四性別議題3學分早上不要早八嗎", {"weekday": [4], "hour_range": [8, 12], "point": 3.0}, {"hour_range": [8, 9]}),
+    ("有程式設計網頁入門不早八的課推薦嗎", {}, {"hour_range": [8, 9]}),
+    ("想找民法入門的課哪天不排在週五", {}, {"weekday": [5]}),
+    ("想找實務技能、職涯準備的課請別排早八", {}, {"hour_range": [8, 9]}),
+    ("想找星期二不上課的通識 有推薦嗎", {"kind": ["通識"]}, {"weekday": [2]}),
+    ("想找日文課週三別上課", {}, {"weekday": [3]}),
+])
+def test_negation_binds_to_the_adjacent_mention(query, must, must_not):
+    got = extract(query)
+    assert got.must == must and got.must_not == must_not
+
+
 def test_credit_after_weekday_is_not_a_period():
     assert extract("週五 2 學分的課").must == {"weekday": [5], "point": 2.0}
 

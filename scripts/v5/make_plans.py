@@ -10,6 +10,9 @@
           python -m scripts.v5.make_plans vote --base gemma4:12b --n 3 --min-agree 2 [--policy fill]
           -> data/v4/plans/gemma4_12b.vote3.jsonl or gemma4_12b.rules_fill_vote3.jsonl
 
+  open    shorter planner for the open fields, rules for the rest (src/v5/planner_open.py)
+          python -m scripts.v5.make_plans open --base gemma4:e4b -> data/v4/plans/gemma4_e4b.open.jsonl
+
 Run with --planner gemma4_12b.rules_fill (the file stem) in scripts.v4.run_e2e.
 """
 
@@ -109,9 +112,26 @@ def cmd_vote(a, queries: dict[str, str]) -> None:
     _write(PLANS / f"{_slug(a.base)}.{tag}.jsonl", out)
 
 
+def cmd_open(a, queries: dict[str, str]) -> None:
+    """Open-field planner (src/v5/planner_open.py): the LLM writes need, names, unit, prefs and
+    intents; rules write every closed condition. Token counts are kept for the latency notes."""
+    from src.v5.planner_open import plan_open
+
+    units = _units(a) or set()
+
+    def one(qid: str) -> dict:
+        p, res = plan_open(queries[qid], a.base, units)
+        return plan_row(qid, p) | {"prompt_tokens": res.prompt_tokens, "output_tokens": res.output_tokens,
+                                   "prefill_s": round(res.prompt_seconds, 4), "decode_s": round(res.eval_seconds, 4)}
+
+    with ThreadPoolExecutor(a.workers) as ex:
+        rows = list(tqdm(ex.map(one, sorted(queries)), total=len(queries)))
+    _write(PLANS / f"{_slug(a.base)}.open.jsonl", rows)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["rules", "sample", "vote"])
+    ap.add_argument("cmd", choices=["rules", "sample", "vote", "open"])
     ap.add_argument("--base", required=True, help="planner model, e.g. gemma4:12b")
     ap.add_argument("--policy", default="", choices=["", "rules", "fill"])
     ap.add_argument("--n", type=int, default=3)
@@ -127,6 +147,9 @@ def main() -> None:
         cmd_rules(a, queries)
     elif a.cmd == "sample":
         cmd_sample(a, queries)
+    elif a.cmd == "open":
+        a.units = True
+        cmd_open(a, queries)
     else:
         cmd_vote(a, queries)
 
