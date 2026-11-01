@@ -69,16 +69,18 @@ class Plan:
                  and p.get("want") in ("low", "high")]
         return cls(need=(d.get("need") or "").strip(), named_course=d.get("named_course") or None,
                    named_teacher=d.get("named_teacher") or None,
-                   cond=ConditionResult(must=sanitize(d.get("must")), must_not=sanitize(d.get("must_not"))),
+                   cond=ConditionResult(must=sanitize(d.get("must")), must_not=sanitize(d.get("must_not")),
+                                        should=sanitize(d.get("should"))),
                    prefs=prefs, intents=[i for i in d.get("intents") or [] if isinstance(i, str)],
                    assess_must=_assessment(d.get("must")), assess_not=_assessment(d.get("must_not")),
                    seconds=seconds, ok=ok)
 
 
-def plan(query: str, model: str, options: dict | None = None) -> Plan:
-    """options pass through to Ollama, e.g. {"num_gpu": 0, "num_thread": 4} on a CPU-only server."""
+def plan(query: str, model: str, options: dict | None = None, temperature: float = 0.0) -> Plan:
+    """options pass through to Ollama, e.g. {"num_gpu": 0, "num_thread": 4} on a CPU-only server.
+    temperature > 0 is for sampling several plans to vote on (src/v5/vote.py)."""
     res = chat(model, [{"role": "user", "content": PLAN_PROMPT.replace("{query}", query)}], fmt=PLAN_SCHEMA,
-               options=options)
+               options=options, temperature=temperature)
     d = parse_json_object(res.content)
     base = Plan(need=query, seconds=res.seconds, ok=False) if d is None else Plan.from_dict(d, res.seconds)
     return with_assessment(base, query)

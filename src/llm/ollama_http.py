@@ -25,6 +25,8 @@ class ChatResult:
     output_tokens: int
     eval_seconds: float  # pure generation time reported by Ollama
     error: str = ""
+    prompt_seconds: float = 0.0  # prompt prefill time reported by Ollama
+    load_seconds: float = 0.0    # model load time reported by Ollama (0 when already resident)
 
     @property
     def tok_per_s(self) -> float:
@@ -69,7 +71,9 @@ def chat(model: str, messages: list[dict], *, fmt: dict | str | None = None,
             msg = d.get("message", {})
             return ChatResult(msg.get("content", ""), msg.get("tool_calls") or [], time.time() - t0,
                               d.get("prompt_eval_count", 0), d.get("eval_count", 0),
-                              d.get("eval_duration", 0) / 1e9)
+                              d.get("eval_duration", 0) / 1e9,
+                              prompt_seconds=d.get("prompt_eval_duration", 0) / 1e9,
+                              load_seconds=d.get("load_duration", 0) / 1e9)
         except urllib.error.HTTPError as e:
             # cloud models rate-limit (429); back off and retry
             if e.code == 429 and attempt < retries:

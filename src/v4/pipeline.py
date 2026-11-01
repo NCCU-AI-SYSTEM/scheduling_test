@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -88,6 +88,8 @@ class Config:
     merge_offerings: bool = False      # one hit per class (same name, teacher, time)
     named_skips_conditions: bool = False  # a named course is looked up, conditions do not filter it out
     use_assessment: bool = True        # 不要期中考 / 要有小考 from the syllabus evaluation text
+    soft_weight: float = 0.0           # bonus for meeting plan.cond.should (minority votes, src/v5/vote.py)
+    named_dual: bool = False           # named lookup runs unfiltered beside the filtered search (src/v5/named.py)
 
 
 class V4Search:
@@ -185,6 +187,8 @@ class V4Search:
     def search(self, plan: Plan, raw_query: str, k: int = 10, cfg: Config = Config(),
                profile: StudentProfile | None = None, current: list[CatalogCourse] | None = None,
                identity: StudentIdentity | None = None) -> list[Hit]:
+        if cfg.named_dual and (plan.named_course or plan.named_teacher) and (plan.cond.must or plan.cond.must_not):
+            return self._search_named_dual(plan, raw_query, k, cfg, profile, current, identity)
         t0 = time.time()
         n = len(self.cat)
         mask = np.ones(n, dtype=bool)
@@ -192,11 +196,14 @@ class V4Search:
         skip_cond = cfg.named_skips_conditions and bool(plan.named_course)
         if cfg.use_conditions and not skip_cond and (plan.cond.must or plan.cond.must_not):
             mask, relaxed = self._cond_mask(plan.cond, cfg.relax_min)
+        self.timing["cond"] = time.time() - t0
+        ta = time.time()
         access: dict[tuple, Access] = {}
         if identity is not None and self.offerings:
             access = {o.key: judge(o, identity) for o in self.offerings}
             mask &= np.array([not access[self.off_of[cid].key].excluded if cid in self.off_of else True
                               for cid in self.ids])
+        self.timing["access"] = time.time() - ta
         if cfg.use_named and plan.named_teacher:
             tm = self._teacher_mask(plan.named_teacher)
             if tm is not None:
@@ -218,6 +225,7 @@ class V4Search:
                 elif v == "unknown":
                     unknown_assess.add(int(i))
         self.timing["filter"] = time.time() - t0
+        self.timing["encode"] = 0.0
 
         # 個經 -> also search 個體經濟學; aliases come only from reviews and hand seeds (user, 2026/11/01)
         text, self.last_expansions = self._expand(plan.need or plan.named_course or raw_query)
@@ -226,9 +234,12 @@ class V4Search:
         if cfg.use_bm25:
             s = self.bm25.scores(tokenize_all([text], "char12")[0])
             runs.append(self._rank(s, mask))
+        self.timing["bm25"] = time.time() - t1
         qv = None
         if cfg.use_dense and self.encoder is not None:
+            te = time.time()
             qv = self.encoder.encode_queries([text])[0]
+            self.timing["encode"] = time.time() - te
             runs.append(self._rank(self.demb @ qv, mask))
         if cfg.use_hype and len(self.q_owner):
             hm = mask & np.isin(np.arange(n), self.q_owner)
@@ -255,7 +266,9 @@ class V4Search:
                     scores[i] += 1.0
         self.timing["rerank"] = time.time() - t2
 
+        t3 = time.time()
         prefs = plan.prefs if cfg.use_prefs else []
+        soft = ConditionResult(must=plan.cond.should) if cfg.soft_weight and plan.cond.should else None
         hits = []
         keep = len(scores) if cfg.merge_offerings else max(k, cfg.rerank_k)  # merging drops duplicates
         for i in sorted(scores, key=lambda j: -scores[j])[:keep]:
@@ -265,7 +278,8 @@ class V4Search:
             flags = list(elig.get(i, []))
             if i in unknown_assess:
                 flags.append(Flag("info", "assessment_unknown", "大綱未註明評分方式，無法確認是否符合"))
-            hits.append(Hit(cid, scores[i] + cfg.pref_weight * p, matched, relaxed, flags, p))
+            bonus = cfg.soft_weight if soft is not None and satisfies(self.cat[i].meta, soft) else 0.0
+            hits.append(Hit(cid, scores[i] + cfg.pref_weight * p + bonus, matched, relaxed, flags, p))
         # Courses meeting every condition the student gave rank first. They differ from the
         # mask only after relaxation or a named lookup that skipped the filter: 禮拜五晚上 2 學分
         # relaxes to 3-credit courses, and the two 2-credit ones must still come first (2026/11/02).
@@ -275,8 +289,30 @@ class V4Search:
                                  any(f.kind == "assessment_unknown" for f in h.flags), -h.score))
         if cfg.merge_offerings and self.off_of:
             hits = self._merge(hits, access)
+        self.timing["post"] = time.time() - t3
         self.timing["total"] = time.time() - t0
         return hits[:k]
+
+    def _search_named_dual(self, plan: Plan, raw_query: str, k: int, cfg: Config, profile, current,
+                           identity) -> list[Hit]:
+        from src.v5.named import fuse_named
+
+        t0 = time.time()
+        base = replace(cfg, named_dual=False, named_skips_conditions=False)
+        filtered = self.search(plan, raw_query, k, base, profile, current, identity)
+        first = dict(self.timing)
+        unfiltered = self.search(plan, raw_query, k, replace(base, use_conditions=False), profile, current, identity)
+        forms = self._named_forms(plan.named_course) if plan.named_course else []
+        num = _numbering(plan.named_course) if forms else None
+
+        def is_target(cid: str) -> bool:
+            i = self.pos[cid]
+            return ((not forms or self._is_named(i, forms, num))
+                    and (not plan.named_teacher or plan.named_teacher in self.cat[i].course.teacher))
+
+        hits = fuse_named(unfiltered, filtered, is_target, k)
+        self.timing = first | {"named_second": self.timing["total"], "total": time.time() - t0}
+        return hits
 
     def _merge(self, hits: list[Hit], access: dict[tuple, Access]) -> list[Hit]:
         """Keep the best-scored code of each class; with an identity, show the channel that fits."""
