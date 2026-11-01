@@ -47,18 +47,18 @@
   },
   "gemma4:e4b+rules_u": {
     "neg_time": {
-      "exact": 0.82,
-      "condJ": 0.82,
+      "exact": 0.98,
+      "condJ": 0.98,
       "n": 50
     },
     "period_code": {
-      "exact": 0.875,
-      "condJ": 0.935,
+      "exact": 0.85,
+      "condJ": 0.9,
       "n": 40
     },
     "multi": {
-      "exact": 0.55,
-      "condJ": 0.603,
+      "exact": 0.975,
+      "condJ": 0.999,
       "n": 40
     },
     "lmt_point": {
@@ -73,7 +73,7 @@
     },
     "unit": {
       "exact": 0.825,
-      "condJ": 0.859,
+      "condJ": 0.844,
       "n": 40
     },
     "self_distractor": {
@@ -87,7 +87,53 @@
       "n": 30
     },
     "ALL": {
-      "exact": 0.863,
+      "exact": 0.943,
+      "n": 300
+    }
+  },
+  "gemma4:e4b+open": {
+    "neg_time": {
+      "exact": 0.98,
+      "condJ": 0.98,
+      "n": 50
+    },
+    "period_code": {
+      "exact": 0.85,
+      "condJ": 0.9,
+      "n": 40
+    },
+    "multi": {
+      "exact": 0.975,
+      "condJ": 0.999,
+      "n": 40
+    },
+    "lmt_point": {
+      "exact": 1.0,
+      "condJ": 1.0,
+      "n": 30
+    },
+    "lang": {
+      "exact": 1.0,
+      "condJ": 1.0,
+      "n": 30
+    },
+    "unit": {
+      "exact": 0.85,
+      "condJ": 0.867,
+      "n": 40
+    },
+    "self_distractor": {
+      "exact": 1.0,
+      "fp": 0.0,
+      "n": 40
+    },
+    "topic_distractor": {
+      "exact": 1.0,
+      "fp": 0.0,
+      "n": 30
+    },
+    "ALL": {
+      "exact": 0.953,
       "n": 300
     }
   },
@@ -139,23 +185,23 @@
   },
   "gemma4:12b+rules_u": {
     "neg_time": {
-      "exact": 0.82,
-      "condJ": 0.82,
+      "exact": 0.98,
+      "condJ": 0.98,
       "n": 50
     },
     "period_code": {
       "exact": 0.85,
-      "condJ": 0.919,
+      "condJ": 0.9,
       "n": 40
     },
     "multi": {
-      "exact": 0.55,
-      "condJ": 0.603,
+      "exact": 0.975,
+      "condJ": 0.999,
       "n": 40
     },
     "lmt_point": {
-      "exact": 0.967,
-      "condJ": 0.979,
+      "exact": 1.0,
+      "condJ": 1.0,
       "n": 30
     },
     "lang": {
@@ -179,7 +225,53 @@
       "n": 30
     },
     "ALL": {
-      "exact": 0.873,
+      "exact": 0.96,
+      "n": 300
+    }
+  },
+  "gemma4:12b+open": {
+    "neg_time": {
+      "exact": 0.98,
+      "condJ": 0.98,
+      "n": 50
+    },
+    "period_code": {
+      "exact": 0.85,
+      "condJ": 0.9,
+      "n": 40
+    },
+    "multi": {
+      "exact": 0.975,
+      "condJ": 0.999,
+      "n": 40
+    },
+    "lmt_point": {
+      "exact": 1.0,
+      "condJ": 1.0,
+      "n": 30
+    },
+    "lang": {
+      "exact": 1.0,
+      "condJ": 1.0,
+      "n": 30
+    },
+    "unit": {
+      "exact": 0.925,
+      "condJ": 0.941,
+      "n": 40
+    },
+    "self_distractor": {
+      "exact": 1.0,
+      "fp": 0.0,
+      "n": 40
+    },
+    "topic_distractor": {
+      "exact": 1.0,
+      "fp": 0.0,
+      "n": 30
+    },
+    "ALL": {
+      "exact": 0.963,
       "n": 300
     }
   }

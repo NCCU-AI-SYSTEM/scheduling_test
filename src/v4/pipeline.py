@@ -90,6 +90,8 @@ class Config:
     use_assessment: bool = True        # 不要期中考 / 要有小考 from the syllabus evaluation text
     soft_weight: float = 0.0           # bonus for meeting plan.cond.should (minority votes, src/v5/vote.py)
     named_dual: bool = False           # named lookup runs unfiltered beside the filtered search (src/v5/named.py)
+    listwise_model: str = ""           # Ollama model that reorders the head in one call (src/v5/listwise.py)
+    listwise_n: int = 30
 
 
 class V4Search:
@@ -265,6 +267,16 @@ class V4Search:
                 if self._is_named(i, named, num):
                     scores[i] += 1.0
         self.timing["rerank"] = time.time() - t2
+        if cfg.listwise_model and (plan.need or not plan.named_course):
+            from src.v5.listwise import listwise_rank, topic_card
+
+            tl = time.time()
+            cand = sorted(scores, key=lambda j: -scores[j])[:cfg.listwise_n]
+            order, _ = listwise_rank(text, [topic_card(self.cat[i].course, self.cat[i].topics) for i in cand],
+                                     cfg.listwise_model)
+            for rank, pos in enumerate(order or []):   # listed courses rise above the rest, order kept
+                scores[cand[pos]] = 3.0 + (len(order) - rank) / len(order)
+            self.timing["listwise"] = time.time() - tl
 
         t3 = time.time()
         prefs = plan.prefs if cfg.use_prefs else []

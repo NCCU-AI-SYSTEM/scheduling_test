@@ -41,6 +41,7 @@ from src.v4.planner import Plan, plan
 
 ROOT = Path(__file__).resolve().parents[2]
 EVAL = ROOT / "data" / "v4" / "rset"
+GOLD = EVAL / "r_gold.jsonl"   # --gold switches the query set (e.g. T2); its qrels live next to it
 PLANS = ROOT / "data" / "v4" / "plans"
 OUT = ROOT / "results" / "v4" / "e2e"
 
@@ -54,7 +55,11 @@ def _norm(s: str) -> str:
 
 
 def load_r() -> list[dict]:
-    return [r for r in (json.loads(x) for x in (EVAL / "r_gold.jsonl").open(encoding="utf-8")) if r.get("ref")]
+    return [r for r in (json.loads(x) for x in GOLD.open(encoding="utf-8")) if r.get("ref")]
+
+
+def qrels_path() -> Path:
+    return EVAL / "r_qrels.jsonl" if GOLD == EVAL / "r_gold.jsonl" else GOLD.with_name(GOLD.stem + "_qrels.jsonl")
 
 
 def ref_plan(r: dict) -> Plan:
@@ -138,7 +143,8 @@ def stage_run(a) -> None:
     cfg = Config(use_conditions=not a.no_cond, use_named=not a.no_named, use_dense=enc is not None,
                  rerank=rr is not None, use_prefs=not a.no_prefs, use_hype=hype is not None,
                  use_bm25=not a.no_bm25, merge_offerings=a.merge, named_skips_conditions=a.named_fix,
-                 soft_weight=a.soft_weight, named_dual=a.named_dual, rerank_k=a.rerank_k)
+                 soft_weight=a.soft_weight, named_dual=a.named_dual, rerank_k=a.rerank_k,
+                 listwise_model=a.listwise, listwise_n=a.listwise_n)
     plans = {r["qid"]: ref_plan(r) for r in rows} if a.planner == "reference" else load_plans(a.planner)
     if a.raw_query:  # baseline: no planning at all, the sentence goes straight to retrieval
         plans = {r["qid"]: Plan(need=r["query"]) for r in rows}
@@ -186,7 +192,7 @@ def stage_judge(workers: int) -> None:
 
     rows = {r["qid"]: r for r in load_r()}
     by_id = {c.course_id: c.course for c in load_catalog(with_reviews=False)}
-    qpath = EVAL / "r_qrels.jsonl"
+    qpath = qrels_path()
     have = set()
     if qpath.exists():
         have = {(d["qid"], d["course_id"]) for d in (json.loads(x) for x in qpath.open(encoding="utf-8"))}
@@ -321,7 +327,7 @@ def stage_score(aspect_file: str) -> None:
     rows = {r["qid"]: r for r in load_r()}
     cat = load_catalog()
     qrels: dict[str, dict[str, int]] = {}
-    qpath = EVAL / "r_qrels.jsonl"
+    qpath = qrels_path()
     if qpath.exists():
         for x in qpath.open(encoding="utf-8"):
             d = json.loads(x)
@@ -366,7 +372,7 @@ def stage_score(aspect_file: str) -> None:
 
 
 def main() -> None:
-    global OUT
+    global OUT, GOLD
     p = argparse.ArgumentParser()
     p.add_argument("stage", choices=["plan", "run", "judge", "score"])
     p.add_argument("--planner", default="gemma4:e4b")
@@ -386,13 +392,18 @@ def main() -> None:
     p.add_argument("--named-fix", action="store_true", help="named-course queries skip condition filtering")
     p.add_argument("--struct", action="store_true", help="read courses, aspects, vectors, aliases from course_struct.db")
     p.add_argument("--rerank-k", type=int, default=20)
+    p.add_argument("--listwise", default="", help="Ollama model for listwise reordering of the head (C1)")
+    p.add_argument("--listwise-n", type=int, default=30)
     p.add_argument("--rerank-max-len", type=int, default=0, help="0 keeps the reranker default (1536)")
     p.add_argument("--soft-weight", type=float, default=0.0, help="bonus for plan.cond.should (vote plans)")
     p.add_argument("--named-dual", action="store_true", help="named lookup unfiltered beside the filtered search")
     p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--gold", default="", help="query set other than the R-set, e.g. data/v5/tset/t2_draft.jsonl")
     p.add_argument("--out-dir", default=str(OUT), help="where runs, scores.json and per_query.jsonl live")
     a = p.parse_args()
     OUT = Path(a.out_dir)
+    if a.gold:
+        GOLD = Path(a.gold)
     if a.stage == "plan":
         stage_plan(a.planner, a.workers)
     elif a.stage == "run":

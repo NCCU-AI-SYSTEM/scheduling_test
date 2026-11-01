@@ -67,3 +67,22 @@ v4 的結果與待辦見 `docs/v4/REPORT.md` §1、§7.3。v5 處理 v4 留下�
 - 測試：`.venv/bin/python -m pytest -q tests/ -k v5`。
 - 背景工作：`ssh hopelab bash ~/workspace/code/nccu-course/v5/scripts/v4/bg.sh <log> <command...>`。
 - 判斷檔案是否更新看內容，不看修改時間（`rsync -a` 會保留來源時間，見 v4 LAB_NOTEBOOK 2026/11/01）。
+- hopelab 是共用的：開跑前先看 `pgrep -af run_e2e` 與 `ollama ps`。換模型前呼叫 `unload()` 或 `ollama stop`，否則下一個模型會等前一個的 30 分鐘 keep_alive（LAB_NOTEBOOK 2026/11/02 06:30）。本機測試可以用 `.venv/bin/python -m pytest -q tests/ -k v5`（2026/11/02 已重建 `.venv`）。
+
+## 7. 進度（2026/11/02 07:20）
+
+| 編號 | 狀態 | 結果 |
+|---|---|---|
+| A1 | 完成 | 逐題指標、bootstrap 與 randomization；v4 的 9 個結論重算，2 個改判（重排在現行設定是顯著的損失，偏好對齊下降是真的） |
+| B1 | 完成 | 規則抽封閉條件，否定綁定相鄰的時間詞；T1b 逐維度完全一致 0.41 → 0.93（e4b） |
+| B1 延伸 | 完成 | 瘦身版規劃器（封閉條件全交給規則）：T1b 0.96，R 子集 e4b 0.898；系所清理要求名稱後接 系、所 |
+| B3 | 完成，不採用 | 投票沒有增益，延遲 3 倍 |
+| B5 | 完成，不採用 | 指名雙路沒有增益；MRR 的損失在規劃器漏抽課名，不在條件 |
+| 重排預算 | 完成 | 截 512 token 沒有損失、GPU 省 75 ms；只取前 10 名傷偏好排序 |
+| 延遲 | 量測中 | 元件拆解完成（`results/v5/latency.json`）；瘦身版的 CPU 延遲在乾淨機器上重量 |
+| T1 | 草稿 | T1（開發集）與 T1b（測試集）各 300 句，待人工審稿 `data/v5/tset/t1*_review.html` |
+| T2 | 草稿 | 160 句，待人工挑題 `data/v5/tset/t2_review.html` |
+| T3 | 工具完成 | 標註頁 `data/v5/t3/t3_page.html`，需要第二位標註者 |
+| T4、T5 | 未開始 | 需要人：收真實問句；爬 115-1 |
+| C3 | 檢查後延後 | 只有 2.6% 的課號文件太少 |
+| C1、C2、C4、C5、B2、B4、D1 | 未開始 | 依 §4 的順序，C 類要等 T2 有相關度標註後才能評估 |
