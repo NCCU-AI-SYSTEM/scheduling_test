@@ -1,0 +1,5 @@
+planner               named  condJ condFP  prefR  prefP   oosR   p50   p95
+gemma4_e4b.open2.rules_rules_u  0.861  0.987  0.037  0.733  0.529  0.000  0.75  0.87
+gemma4_e4b.open3.rules_rules_u  0.778  0.987  0.029  0.733  0.544  0.093  0.62  0.75
+gemma4_12b.open2.rules_rules_u  0.918  0.987  0.037  0.752  0.644  0.093  1.38  1.53
+gemma4_12b.open3.rules_rules_u  0.912  0.987  0.029  0.772  0.650  0.222  1.56  1.74
