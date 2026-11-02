@@ -92,6 +92,7 @@ class Config:
     named_dual: bool = False           # named lookup runs unfiltered beside the filtered search (src/v5/named.py)
     listwise_model: str = ""           # Ollama model that reorders the head in one call (src/v5/listwise.py)
     listwise_n: int = 30
+    listwise_gate: bool = False        # skip listwise when the plan has preferences: it overrides their ordering
 
 
 class V4Search:
@@ -267,7 +268,8 @@ class V4Search:
                 if self._is_named(i, named, num):
                     scores[i] += 1.0
         self.timing["rerank"] = time.time() - t2
-        if cfg.listwise_model and (plan.need or not plan.named_course):
+        gated = cfg.listwise_gate and (plan.prefs or plan.named_course or plan.named_teacher)
+        if cfg.listwise_model and not gated and (plan.need or not plan.named_course):
             from src.v5.listwise import listwise_rank, topic_card
 
             tl = time.time()

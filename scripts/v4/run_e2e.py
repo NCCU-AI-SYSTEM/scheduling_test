@@ -144,7 +144,7 @@ def stage_run(a) -> None:
                  rerank=rr is not None, use_prefs=not a.no_prefs, use_hype=hype is not None,
                  use_bm25=not a.no_bm25, merge_offerings=a.merge, named_skips_conditions=a.named_fix,
                  soft_weight=a.soft_weight, named_dual=a.named_dual, rerank_k=a.rerank_k,
-                 listwise_model=a.listwise, listwise_n=a.listwise_n)
+                 listwise_model=a.listwise, listwise_n=a.listwise_n, listwise_gate=a.listwise_gate)
     plans = {r["qid"]: ref_plan(r) for r in rows} if a.planner == "reference" else load_plans(a.planner)
     if a.raw_query:  # baseline: no planning at all, the sentence goes straight to retrieval
         plans = {r["qid"]: Plan(need=r["query"]) for r in rows}
@@ -394,6 +394,7 @@ def main() -> None:
     p.add_argument("--rerank-k", type=int, default=20)
     p.add_argument("--listwise", default="", help="Ollama model for listwise reordering of the head (C1)")
     p.add_argument("--listwise-n", type=int, default=30)
+    p.add_argument("--listwise-gate", action="store_true", help="no listwise for plans with preferences or names")
     p.add_argument("--rerank-max-len", type=int, default=0, help="0 keeps the reranker default (1536)")
     p.add_argument("--soft-weight", type=float, default=0.0, help="bonus for plan.cond.should (vote plans)")
     p.add_argument("--named-dual", action="store_true", help="named lookup unfiltered beside the filtered search")
