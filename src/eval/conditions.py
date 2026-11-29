@@ -28,6 +28,35 @@ def course_categories(meta: dict) -> set[str]:
 
 DIMENSIONS = ("course_lang", "weekday", "hour_range", "point", "kind", "lmt_kind", "unit")
 
+CROSS_DOMAIN = "跨領域通識"
+
+
+def ge_categories(lmt_kind: str) -> frozenset[str]:
+    """GE categories a course can count toward. 跨領域(社會、自然) -> {社會通識, 自然通識}.
+
+    User decision (2026/11/29): a cross-domain course counts toward any category it
+    lists, but only one of them per course; the assignment is the scheduler's job.
+    """
+    lmt = (lmt_kind or "").strip()
+    if not lmt.startswith("跨領域"):
+        return frozenset({lmt} - {""})
+    inner = lmt[len("跨領域"):].strip("()（） ")
+    return frozenset(f"{p.strip()}通識" for p in inner.replace("，", "、").replace(",", "、").split("、") if p.strip())
+
+
+def _ge_match(lmt_kind: str, wanted) -> bool:
+    if CROSS_DOMAIN in wanted and (lmt_kind or "").startswith("跨領域"):
+        return True
+    return bool(ge_categories(lmt_kind) & set(wanted))
+
+
+def _ge_excluded(lmt_kind: str, excluded) -> bool:
+    """must_not: drop a course only when no category it lists is still usable."""
+    if CROSS_DOMAIN in excluded and (lmt_kind or "").startswith("跨領域"):
+        return True
+    cats = ge_categories(lmt_kind)
+    return bool(cats) and cats <= set(excluded)
+
 
 def _overlaps(sessions: list[dict], lo: int, hi: int) -> bool:
     return any(s["start"] < hi and s["end"] > lo for s in sessions)
@@ -51,7 +80,7 @@ def _dim_match(meta: dict, dim: str, value) -> bool | None:
         wanted = {k for k in value if k in ("必修", "選修", "群修", "通識", "體育")}
         return bool(course_categories(meta) & wanted) if wanted else None
     if dim == "lmt_kind":
-        return (meta.get("lmt_kind") or "") in value
+        return _ge_match(meta.get("lmt_kind") or "", value)
     if dim == "unit":
         unit = meta.get("unit") or ""
         return any(u and u in unit for u in value)
@@ -66,6 +95,9 @@ def check(meta: dict, cond: ConditionResult) -> dict[str, bool]:
         if m is not None:
             out[f"must:{dim}"] = m
     for dim, value in cond.must_not.items():
+        if dim == "lmt_kind" and value:
+            out["not:lmt_kind"] = not _ge_excluded(meta.get("lmt_kind") or "", value)
+            continue
         m = _dim_match(meta, dim, value)
         if m is not None:
             out[f"not:{dim}"] = not m
