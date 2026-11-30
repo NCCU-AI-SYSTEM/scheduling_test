@@ -16,4 +16,17 @@
 | `llm_bench/` | 小模型測試題 | 是 | `llm_bench` |
 | `query_bank_forum.jsonl` | 論壇來源的問句 | 是 | `build_eval_v4` |
 
+## 資料來源
+
+所有課程資料都來自政大選課系統與教學評鑑的公開頁面，由 NCCUCourse 爬蟲抓取（網址細節見 `NCCUCourse/SPECS.md`），可以回到原頁面核對。
+
+| 表 | 內容 | 來源 | 需要登入 |
+|---|---|---|---|
+| COURSE | 課程、大綱、授課方式比例、評分方式、備註 | `es.nccu.edu.tw/course` 公開頁面 | 否 |
+| RATE | 歷屆教學評鑑的學生意見，每則帶 teacherId | `newdoc.nccu.edu.tw/teaschm/{學期}/statistic.jsp` 公開頁面 | 否 |
+| TEACHER | 教師 ID 與姓名的對照 | 選課系統的課程追蹤功能；舊學期另由兩份舊 JSON 合併 | 是，學生帳號 |
+| RESULT | 選課人數與上限 | 本機 CSV 再以公開 API 補欄位；CSV 的出處 SPECS 沒有寫 | 否 |
+
+授課方式比例與評分方式是老師自己填的，只能當參考（使用者，2026/11/30）。TEACHER 缺 289 個 RATE 裡出現的教師 ID（46,162 則評鑑）；v5-fixes 分支的歷屆評鑑比對老師時，對不到姓名的改看那次開課的授課老師欄位。
+
 原始爬蟲檔 `data/1142.db` 是指到 NCCUCourse 的 symlink，約 300 MB。全人匯出檔 `data/exportStudentData.json` 有真實個資，已被 `.gitignore` 排除，不能提交。
