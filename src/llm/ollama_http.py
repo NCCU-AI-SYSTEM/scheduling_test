@@ -25,6 +25,8 @@ class ChatResult:
     output_tokens: int
     eval_seconds: float  # pure generation time reported by Ollama
     error: str = ""
+    prompt_seconds: float = 0.0  # prompt prefill time reported by Ollama
+    load_seconds: float = 0.0    # model load time reported by Ollama (0 when already resident)
 
     @property
     def tok_per_s(self) -> float:
@@ -44,6 +46,19 @@ def parse_json_object(text: str) -> dict | None:
     except json.JSONDecodeError:
         return None
     return d if isinstance(d, dict) else None
+
+
+def unload(model: str) -> None:
+    """Free the model's memory now. chat() keeps models for 30 min, and Ollama will not evict a
+    kept model to make room: the next model that does not fit waits out the 30 min while its
+    requests time out (v5 LAB_NOTEBOOK 2026/11/02 06:30). Call it before switching models."""
+    body = json.dumps({"model": model, "keep_alive": 0}).encode()
+    req = urllib.request.Request(f"{HOST}/api/generate", data=body, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            r.read()
+    except Exception:  # noqa: BLE001 - unloading a model that is not loaded is not an error
+        pass
 
 
 def chat(model: str, messages: list[dict], *, fmt: dict | str | None = None,
@@ -69,7 +84,9 @@ def chat(model: str, messages: list[dict], *, fmt: dict | str | None = None,
             msg = d.get("message", {})
             return ChatResult(msg.get("content", ""), msg.get("tool_calls") or [], time.time() - t0,
                               d.get("prompt_eval_count", 0), d.get("eval_count", 0),
-                              d.get("eval_duration", 0) / 1e9)
+                              d.get("eval_duration", 0) / 1e9,
+                              prompt_seconds=d.get("prompt_eval_duration", 0) / 1e9,
+                              load_seconds=d.get("load_duration", 0) / 1e9)
         except urllib.error.HTTPError as e:
             # cloud models rate-limit (429); back off and retry
             if e.code == 429 and attempt < retries:

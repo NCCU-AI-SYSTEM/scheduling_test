@@ -1,0 +1,26 @@
+[
+ {
+  "base": "t2_hybrid_rr512",
+  "cand": "t2_dense_rr512",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_dense",
+  "cand": "t2_dense_rr512",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_hybrid_rr_lw_e4b",
+  "cand": "t2_dense_rr_lw_e4b",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_dense_rr512",
+  "cand": "t2_dense_rr_lw_e4b",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ }
+]

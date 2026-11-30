@@ -1,0 +1,122 @@
+[
+ {
+  "base": "t2_prod",
+  "cand": "t2_hybrid_rr",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_prod",
+  "cand": "t2_hybrid_rr",
+  "metric": "success",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_bm25",
+  "cand": "t2_hybrid",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_bm25",
+  "cand": "t2_hybrid",
+  "metric": "success",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_dense",
+  "cand": "t2_hybrid",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_dense",
+  "cand": "t2_hybrid",
+  "metric": "success",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_hybrid",
+  "cand": "t2_hybrid_rr",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_hybrid",
+  "cand": "t2_hybrid_rr",
+  "metric": "success",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_hybrid_rr",
+  "cand": "t2_hybrid_rr512",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_hybrid_rr",
+  "cand": "t2_hybrid_rr512",
+  "metric": "success",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_bm25",
+  "cand": "t2_dense",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_bm25",
+  "cand": "t2_dense",
+  "metric": "success",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_hybrid_rr512",
+  "cand": "t2_hybrid_rr_lw_e4b",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_hybrid_rr512",
+  "cand": "t2_hybrid_rr_lw_e4b",
+  "metric": "success",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_hybrid",
+  "cand": "t2_hybrid_lw_e4b",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_hybrid",
+  "cand": "t2_hybrid_lw_e4b",
+  "metric": "success",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_hybrid_rr512",
+  "cand": "t2_hybrid_rr_lw_12b",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_hybrid_rr512",
+  "cand": "t2_hybrid_rr_lw_12b",
+  "metric": "success",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_hybrid_rr_lw_e4b",
+  "cand": "t2_hybrid_rr_lw_12b",
+  "metric": "ndcg_class",
+  "group": "ALL"
+ },
+ {
+  "base": "t2_hybrid_rr_lw_e4b",
+  "cand": "t2_hybrid_rr_lw_12b",
+  "metric": "success",
+  "group": "ALL"
+ }
+]
