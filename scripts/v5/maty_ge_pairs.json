@@ -1,0 +1,12 @@
+[
+ {"base": "v5_e4b_open3_rr512_dense_old", "cand": "v5_e4b_open3_rr512_dense", "metric": "ndcg_class", "group": "ALL"},
+ {"base": "v5_e4b_open3_rr512_dense_old", "cand": "v5_e4b_open3_rr512_dense", "metric": "ndcg_class", "group": "has_cond"},
+ {"base": "v5_e4b_open3_rr512_dense_old", "cand": "v5_e4b_open3_rr512_dense", "metric": "p_cond", "group": "has_cond"},
+ {"base": "v5_g12b_base_old", "cand": "v5_g12b_base", "metric": "ndcg_class", "group": "ALL"},
+ {"base": "v5_g12b_base_old", "cand": "v5_g12b_base", "metric": "ndcg_class", "group": "has_cond"},
+ {"base": "v5_g12b_base_old", "cand": "v5_g12b_base", "metric": "p_cond", "group": "has_cond"},
+ {"base": "v5_g12b_base", "cand": "v5_e4b_open3_rr512_dense", "metric": "ndcg_class", "group": "ALL"},
+ {"base": "v5_g12b_base", "cand": "v5_e4b_open3_rr512_dense", "metric": "ndcg_class", "group": "topic"},
+ {"base": "v5_g12b_base", "cand": "v5_e4b_open3_rr512_dense", "metric": "mrr", "group": "lookup"},
+ {"base": "v5_g12b_base", "cand": "v5_e4b_open3_rr512_dense", "metric": "pref_align", "group": "has_pref"}
+]
