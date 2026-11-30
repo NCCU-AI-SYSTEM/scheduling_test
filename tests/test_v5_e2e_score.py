@@ -47,3 +47,19 @@ def test_topic_with_condition_zeroes_violators():
 def test_pref_only_without_evidence_has_no_groups():
     r = {"qid": "q4", "ref": ref(prefs=[{"aspect": "workload", "want": "low"}])}
     assert query_metrics(r, ["a"], make_ctx({"a": M})) == ([], {})
+
+
+def test_lookup_named_teachers_missing_counts_any_offering():
+    """r193: neither named teacher teaches 統計學, so another teacher's 統計學 is the hit (2026/11/30)."""
+    ctx = make_ctx({"a": M, "b": M, "c": M},
+                   names={"a": ("法制史", "黃琴唐"), "b": ("統計學", "李大華"), "c": ("土耳其文史專題", "徐漢陽")})
+    r = {"qid": "q9", "ref": ref(named_course="統計學", named_teacher="黃琴唐、徐漢陽", intents=["lookup"])}
+    _, m = query_metrics(r, ["a", "b", "c"], ctx)
+    assert m["mrr"] == 0.5
+
+
+def test_lookup_one_named_teacher_offers_course():
+    ctx = make_ctx({"a": M, "b": M}, names={"a": ("統計學", "李大華"), "b": ("統計學", "黃琴唐")})
+    r = {"qid": "q10", "ref": ref(named_course="統計學", named_teacher="黃琴唐、徐漢陽", intents=["lookup"])}
+    _, m = query_metrics(r, ["a", "b"], ctx)
+    assert m["mrr"] == 0.5

@@ -36,8 +36,8 @@ from tqdm import tqdm
 
 from src.eval.conditions import satisfies
 from src.parsers.base import ConditionResult
-from src.v4.catalog import load_catalog
-from src.v4.planner import Plan, plan
+from src.v4.catalog import load_catalog, offering_teachers, teacher_match
+from src.v4.planner import Plan, plan, with_assessment
 
 ROOT = Path(__file__).resolve().parents[2]
 EVAL = ROOT / "data" / "v4" / "rset"
@@ -94,6 +94,14 @@ def load_plans(model: str) -> dict[str, Plan]:
     return out
 
 
+def with_query_assessment(plans: dict[str, Plan], rows: list[dict]) -> dict[str, Plan]:
+    """Cached plan rows lose assessment conditions (sanitize() drops the key), so re-derive them
+    from each query with the same rules plan() applies; otherwise the R-set never runs the
+    assessment filter (found 2026/11/30)."""
+    query = {r["qid"]: r["query"] for r in rows}
+    return {qid: with_assessment(p, query[qid]) if qid in query else p for qid, p in plans.items()}
+
+
 # ── run ──────────────────────────────────────────────────────────────────────
 
 def stage_run(a) -> None:
@@ -145,7 +153,8 @@ def stage_run(a) -> None:
                  use_bm25=not a.no_bm25, merge_offerings=a.merge, named_skips_conditions=a.named_fix,
                  soft_weight=a.soft_weight, named_dual=a.named_dual, rerank_k=a.rerank_k,
                  listwise_model=a.listwise, listwise_n=a.listwise_n, listwise_gate=a.listwise_gate)
-    plans = {r["qid"]: ref_plan(r) for r in rows} if a.planner == "reference" else load_plans(a.planner)
+    plans = ({r["qid"]: ref_plan(r) for r in rows} if a.planner == "reference"
+             else with_query_assessment(load_plans(a.planner), rows))
     if a.raw_query:  # baseline: no planning at all, the sentence goes straight to retrieval
         plans = {r["qid"]: Plan(need=r["query"]) for r in rows}
     if a.text_raw:  # ablation: keep the plan's conditions, but retrieve with the full sentence
@@ -231,6 +240,18 @@ def _dcg(gains: list[int]) -> float:
     return sum((2 ** x - 1) / math.log2(i + 2) for i, x in enumerate(gains))
 
 
+def _offering(ref: dict, ctx: ScoreContext) -> str:
+    """The named teachers that count as a hit. A named teacher who does not teach the named
+    course this term drops out, the same rule as V4Search._named_teachers: for 統計學黃琴唐跟徐漢陽
+    any 統計學 is the right answer, shown with a notice (r193, 2026/11/30)."""
+    named_t = ref.get("named_teacher") or ""
+    if not (named_t and ref.get("named_course")):
+        return named_t
+    want = _norm(ref["named_course"])
+    offered = [c.course.teacher for c in ctx.cmap.values() if want in _norm(c.course.name)]
+    return "、".join(offering_teachers(named_t, offered)[0]) if offered else named_t
+
+
 def gain(r: dict, cid: str, ctx: ScoreContext) -> int | None:
     ref = r["ref"]
     if cid not in ctx.meta:
@@ -241,7 +262,8 @@ def gain(r: dict, cid: str, ctx: ScoreContext) -> int | None:
     if _is_lookup(r) and not ref["need"].strip():
         c = ctx.cmap[cid].course
         ok_c = not ref.get("named_course") or _norm(ref["named_course"]) in _norm(c.name)
-        ok_t = not ref.get("named_teacher") or ref["named_teacher"] in c.teacher
+        teachers = _offering(ref, ctx)
+        ok_t = not teachers or teacher_match(teachers, c.teacher)
         return 3 if ok_c and ok_t else 0
     if ref["need"].strip():
         return ctx.qrels.get(r["qid"], {}).get(cid)
