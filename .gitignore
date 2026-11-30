@@ -55,3 +55,6 @@ data/v4/archive/
 archive/batches/*.jsonl
 archive/batches/*.out
 logs/
+
+# review metrics: annotations quote review text (NCCUCourse DATA_LICENSE: no sharing without permission)
+data/v4/review_metrics/

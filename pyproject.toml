@@ -21,6 +21,7 @@ dependencies = [
     "flagembedding>=1.4.0",
     "playwright>=1.59.0",
     "psycopg2-binary>=2.9.12",
+    "pydantic-ai-slim[openai]>=2.68",
 ]
 
 [project.optional-dependencies]
