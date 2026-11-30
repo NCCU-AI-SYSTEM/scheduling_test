@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -23,7 +23,7 @@ from src.parsers.base import ConditionResult
 from src.retrievers.sparse import BM25, tokenize_all
 from src.v4.access import Access, StudentIdentity, judge
 from src.v4.assessment import AssessmentProfile, profile_from, verdict
-from src.v4.catalog import CatalogCourse
+from src.v4.catalog import CatalogCourse, offering_teachers, teacher_match
 from src.v4.eligibility import Flag, check as check_elig
 from src.v4.offering import Offering
 from src.v4.planner import Plan
@@ -31,7 +31,10 @@ from src.v4.profile import StudentProfile
 
 # least reliable first: unit strings are messy, kind/lmt_kind next; time and language
 # are the conditions students notice when violated, so they are dropped last
-RELAX_ORDER = ["unit", "kind", "lmt_kind", "point", "hour_range", "weekday", "course_lang"]
+# credits go before the GE category: 中文通識 2 學分 with only 3-credit 中文通識 courses must keep
+# 中文通識 and give up the credit count, not the other way round (2026/11/30, r136 / r224)
+RELAX_ORDER = ["unit", "kind", "point", "lmt_kind", "hour_range", "weekday", "course_lang"]
+
 
 
 def doc_text(c: CatalogCourse) -> str:
@@ -88,6 +91,11 @@ class Config:
     merge_offerings: bool = False      # one hit per class (same name, teacher, time)
     named_skips_conditions: bool = False  # a named course is looked up, conditions do not filter it out
     use_assessment: bool = True        # 不要期中考 / 要有小考 from the syllabus evaluation text
+    soft_weight: float = 0.0           # bonus for meeting plan.cond.should (minority votes, src/v5/vote.py)
+    named_dual: bool = False           # named lookup runs unfiltered beside the filtered search (src/v5/named.py)
+    listwise_model: str = ""           # Ollama model that reorders the head in one call (src/v5/listwise.py)
+    listwise_n: int = 30
+    listwise_gate: bool = False        # skip listwise when the plan has preferences: it overrides their ordering
 
 
 class V4Search:
@@ -120,6 +128,7 @@ class V4Search:
                        else profile_from([lbl for lbl, _ in c.grading.get("items", [])], c.course.evaluation)
                        for c in catalog]
         self.timing: dict[str, float] = {}
+        self.last_notice = ""   # what the last search could not honour, for the student (r193)
         self.q_owner = np.zeros(0, dtype=int)
         if hype:
             pos = {cid: i for i, cid in enumerate(self.ids)}
@@ -177,8 +186,24 @@ class V4Search:
             relaxed.append(dim)
 
     def _teacher_mask(self, name: str) -> np.ndarray | None:
-        m = np.array([name in c.course.teacher for c in self.cat])
+        m = np.array([teacher_match(name, c.course.teacher) for c in self.cat])
         return m if m.any() else None
+
+    def _named_teachers(self, plan: Plan) -> tuple[str, str]:
+        """(teachers to filter by, notice for the student). With a named course too, a named
+        teacher who does not teach it this term leaves the filter: 統計學黃琴唐跟徐漢陽選誰 returned
+        their 法制史 and 土耳其文史專題 (r193, 2026/11/30). The check ignores conditions, since a
+        condition does not make the teacher stop teaching the course."""
+        if not plan.named_course:
+            return plan.named_teacher or "", ""
+        forms = self._named_forms(plan.named_course)
+        num = _numbering(plan.named_course)
+        offered = [c.course.teacher for i, c in enumerate(self.cat) if self._is_named(i, forms, num)]
+        if not offered:   # a course the catalog lacks: keep the teacher lookup as before
+            return plan.named_teacher or "", ""
+        have, missing = offering_teachers(plan.named_teacher or "", offered)
+        notice = f"{'、'.join(missing)} 這學期沒開{plan.named_course}" if missing else ""
+        return "、".join(have), notice
 
     # ── scoring ──────────────────────────────────────────────────────────────
     def _pref_score(self, cid: str, prefs: list[dict]) -> float:
@@ -194,6 +219,8 @@ class V4Search:
     def search(self, plan: Plan, raw_query: str, k: int = 10, cfg: Config = Config(),
                profile: StudentProfile | None = None, current: list[CatalogCourse] | None = None,
                identity: StudentIdentity | None = None) -> list[Hit]:
+        if cfg.named_dual and (plan.named_course or plan.named_teacher) and (plan.cond.must or plan.cond.must_not):
+            return self._search_named_dual(plan, raw_query, k, cfg, profile, current, identity)
         t0 = time.time()
         n = len(self.cat)
         mask = np.ones(n, dtype=bool)
@@ -201,13 +228,18 @@ class V4Search:
         skip_cond = cfg.named_skips_conditions and bool(plan.named_course)
         if cfg.use_conditions and not skip_cond and (plan.cond.must or plan.cond.must_not):
             mask, relaxed = self._cond_mask(plan.cond, cfg.relax_min)
+        self.timing["cond"] = time.time() - t0
+        ta = time.time()
         access: dict[tuple, Access] = {}
         if identity is not None and self.offerings:
             access = {o.key: judge(o, identity) for o in self.offerings}
             mask &= np.array([not access[self.off_of[cid].key].excluded if cid in self.off_of else True
                               for cid in self.ids])
+        self.timing["access"] = time.time() - ta
+        self.last_notice = ""
         if cfg.use_named and plan.named_teacher:
-            tm = self._teacher_mask(plan.named_teacher)
+            teachers, self.last_notice = self._named_teachers(plan)
+            tm = self._teacher_mask(teachers) if teachers else None
             if tm is not None:
                 mask &= tm
         elig: dict[int, list[Flag]] = {}
@@ -227,6 +259,7 @@ class V4Search:
                 elif v == "unknown":
                     unknown_assess.add(int(i))
         self.timing["filter"] = time.time() - t0
+        self.timing["encode"] = 0.0
 
         # 個經 -> also search 個體經濟學; aliases come only from reviews and hand seeds (user, 2026/11/01)
         text, self.last_expansions = self._expand(plan.need or plan.named_course or raw_query)
@@ -238,9 +271,12 @@ class V4Search:
             else:
                 s = self.bm25.scores(tokenize_all([text], "char12")[0])
                 runs.append(self._rank(s, mask))
+        self.timing["bm25"] = time.time() - t1
         qv = None
         if cfg.use_dense and self.encoder is not None:
+            te = time.time()
             qv = self.encoder.encode_queries([text])[0]
+            self.timing["encode"] = time.time() - te
             runs.append(self.pg.dense(qv, mask) if self.pg is not None else self._rank(self.demb @ qv, mask))
         if cfg.use_hype and len(self.q_owner):
             hm = mask & np.isin(np.arange(n), self.q_owner)
@@ -266,8 +302,21 @@ class V4Search:
                 if self._is_named(i, named, num):
                     scores[i] += 1.0
         self.timing["rerank"] = time.time() - t2
+        gated = cfg.listwise_gate and (plan.prefs or plan.named_course or plan.named_teacher)
+        if cfg.listwise_model and not gated and (plan.need or not plan.named_course):
+            from src.v5.listwise import listwise_rank, topic_card
 
+            tl = time.time()
+            cand = sorted(scores, key=lambda j: -scores[j])[:cfg.listwise_n]
+            order, _ = listwise_rank(text, [topic_card(self.cat[i].course, self.cat[i].topics) for i in cand],
+                                     cfg.listwise_model)
+            for rank, pos in enumerate(order or []):   # listed courses rise above the rest, order kept
+                scores[cand[pos]] = 3.0 + (len(order) - rank) / len(order)
+            self.timing["listwise"] = time.time() - tl
+
+        t3 = time.time()
         prefs = plan.prefs if cfg.use_prefs else []
+        soft = ConditionResult(must=plan.cond.should) if cfg.soft_weight and plan.cond.should else None
         hits = []
         keep = len(scores) if cfg.merge_offerings else max(k, cfg.rerank_k)  # merging drops duplicates
         for i in sorted(scores, key=lambda j: -scores[j])[:keep]:
@@ -277,7 +326,10 @@ class V4Search:
             flags = list(elig.get(i, []))
             if i in unknown_assess:
                 flags.append(Flag("info", "assessment_unknown", "大綱未註明評分方式，無法確認是否符合"))
-            hits.append(Hit(cid, scores[i] + cfg.pref_weight * p, matched, relaxed, flags, p))
+            if self.last_notice:
+                flags.append(Flag("info", "named_teacher_missing", self.last_notice))
+            bonus = cfg.soft_weight if soft is not None and satisfies(self.cat[i].meta, soft) else 0.0
+            hits.append(Hit(cid, scores[i] + cfg.pref_weight * p + bonus, matched, relaxed, flags, p))
         # Courses meeting every condition the student gave rank first. They differ from the
         # mask only after relaxation or a named lookup that skipped the filter: 禮拜五晚上 2 學分
         # relaxes to 3-credit courses, and the two 2-credit ones must still come first (2026/11/02).
@@ -287,8 +339,31 @@ class V4Search:
                                  any(f.kind == "assessment_unknown" for f in h.flags), -h.score))
         if cfg.merge_offerings and self.off_of:
             hits = self._merge(hits, access)
+        self.timing["post"] = time.time() - t3
         self.timing["total"] = time.time() - t0
         return hits[:k]
+
+    def _search_named_dual(self, plan: Plan, raw_query: str, k: int, cfg: Config, profile, current,
+                           identity) -> list[Hit]:
+        from src.v5.named import fuse_named
+
+        t0 = time.time()
+        base = replace(cfg, named_dual=False, named_skips_conditions=False)
+        filtered = self.search(plan, raw_query, k, base, profile, current, identity)
+        first = dict(self.timing)
+        unfiltered = self.search(plan, raw_query, k, replace(base, use_conditions=False), profile, current, identity)
+        forms = self._named_forms(plan.named_course) if plan.named_course else []
+        num = _numbering(plan.named_course) if forms else None
+        teachers, _ = self._named_teachers(plan) if plan.named_teacher else ("", "")
+
+        def is_target(cid: str) -> bool:
+            i = self.pos[cid]
+            return ((not forms or self._is_named(i, forms, num))
+                    and (not teachers or teacher_match(teachers, self.cat[i].course.teacher)))
+
+        hits = fuse_named(unfiltered, filtered, is_target, k)
+        self.timing = first | {"named_second": self.timing["total"], "total": time.time() - t0}
+        return hits
 
     def _merge(self, hits: list[Hit], access: dict[tuple, Access]) -> list[Hit]:
         """Keep the best-scored code of each class; with an identity, show the channel that fits."""
