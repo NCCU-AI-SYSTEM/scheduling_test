@@ -450,7 +450,6 @@ def main() -> None:
     p.add_argument("--merge", action="store_true", help="one hit per class (cross-listed codes merged)")
     p.add_argument("--named-fix", action="store_true", help="named-course queries skip condition filtering")
     p.add_argument("--struct", action="store_true", help="read courses, aspects, vectors, aliases from course_struct.db")
-    p.add_argument("--rerank-k", type=int, default=20)
     p.add_argument("--listwise", default="", help="Ollama model for listwise reordering of the head (C1)")
     p.add_argument("--listwise-n", type=int, default=30)
     p.add_argument("--listwise-gate", action="store_true", help="no listwise for plans with preferences or names")
