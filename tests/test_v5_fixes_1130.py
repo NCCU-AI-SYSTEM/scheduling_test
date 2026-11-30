@@ -123,3 +123,22 @@ def test_history_co_taught_course_gets_each_teachers_reviews():
     x = _cur("李大華、陳一")
     _attach_history(_db(), [x], "1142")
     assert set(x.reviews) == {"李老師的作業很多", "陳老師那半學期很難"}
+
+
+def test_planner_interaction_needs_explicit_wording():
+    """週三下午的英文授課通識 came back as interaction low, and two R-set queries with no word about
+    discussion as interaction high (2026/11/30); both prompts now name the words that count."""
+    from src.v4.planner import PLAN_PROMPT
+
+    for prompt in (OPEN_PROMPT, PLAN_PROMPT):
+        line = next(x for x in prompt.splitlines() if "interaction（" in x)
+        assert "只在學生明說" in line and "老師一直講" in line and "授課語言" in line
+
+
+def test_interaction_pref_needs_the_words():
+    """The rule after the LLM: 週三下午的英文授課通識 drops interaction low, a sentence about discussion keeps it."""
+    d = {"need": "", "unit": [], "prefs": [{"aspect": "interaction", "want": "low"},
+                                           {"aspect": "group_work", "want": "low"}], "intents": ["search"]}
+    assert to_plan(d, "週三下午的英文授課通識", set(), 0.1).prefs == [{"aspect": "group_work", "want": "low"}]
+    for q in ("想找上課會討論的哲學課", "不要純講授的課", "不要老師一直講的"):
+        assert {"aspect": "interaction", "want": "low"} in to_plan(d, q, set(), 0.1).prefs, q
