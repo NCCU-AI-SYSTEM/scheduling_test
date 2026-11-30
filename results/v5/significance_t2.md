@@ -1,0 +1,22 @@
+| base | cand | group | metric | n | base | cand | 差 | 95% CI | p |
+|---|---|---|---|---|---|---|---|---|---|
+| t2_prod | t2_hybrid_rr | ALL | ndcg_class | 160 | 0.574 | 0.786 | +0.213 | [+0.185, +0.241] | 0.0001 |
+| t2_prod | t2_hybrid_rr | ALL | success | 160 | 0.994 | 1.000 | +0.006 | [+0.000, +0.019] | 1.0000 |
+| t2_bm25 | t2_hybrid | ALL | ndcg_class | 160 | 0.545 | 0.739 | +0.193 | [+0.169, +0.218] | 0.0001 |
+| t2_bm25 | t2_hybrid | ALL | success | 160 | 0.981 | 0.994 | +0.013 | [+0.000, +0.031] | 0.5070 |
+| t2_dense | t2_hybrid | ALL | ndcg_class | 160 | 0.813 | 0.739 | -0.075 | [-0.097, -0.052] | 0.0001 |
+| t2_dense | t2_hybrid | ALL | success | 160 | 0.994 | 0.994 | +0.000 | [-0.019, +0.019] | 1.0000 |
+| t2_hybrid | t2_hybrid_rr | ALL | ndcg_class | 160 | 0.739 | 0.786 | +0.047 | [+0.028, +0.067] | 0.0001 |
+| t2_hybrid | t2_hybrid_rr | ALL | success | 160 | 0.994 | 1.000 | +0.006 | [+0.000, +0.019] | 1.0000 |
+| t2_hybrid_rr | t2_hybrid_rr512 | ALL | ndcg_class | 160 | 0.786 | 0.789 | +0.002 | [-0.001, +0.006] | 0.1374 |
+| t2_hybrid_rr | t2_hybrid_rr512 | ALL | success | 160 | 1.000 | 1.000 | +0.000 | [+0.000, +0.000] | 1.0000 |
+| t2_bm25 | t2_dense | ALL | ndcg_class | 160 | 0.545 | 0.813 | +0.268 | [+0.233, +0.303] | 0.0001 |
+| t2_bm25 | t2_dense | ALL | success | 160 | 0.981 | 0.994 | +0.013 | [-0.013, +0.037] | 0.6168 |
+| t2_hybrid_rr512 | t2_hybrid_rr_lw_e4b | ALL | ndcg_class | 160 | 0.789 | 0.868 | +0.079 | [+0.059, +0.099] | 0.0001 |
+| t2_hybrid_rr512 | t2_hybrid_rr_lw_e4b | ALL | success | 160 | 1.000 | 1.000 | +0.000 | [+0.000, +0.000] | 1.0000 |
+| t2_hybrid | t2_hybrid_lw_e4b | ALL | ndcg_class | 160 | 0.739 | 0.852 | +0.113 | [+0.093, +0.135] | 0.0001 |
+| t2_hybrid | t2_hybrid_lw_e4b | ALL | success | 160 | 0.994 | 1.000 | +0.006 | [+0.000, +0.019] | 1.0000 |
+| t2_hybrid_rr512 | t2_hybrid_rr_lw_12b | ALL | ndcg_class | 160 | 0.789 | 0.878 | +0.090 | [+0.070, +0.111] | 0.0001 |
+| t2_hybrid_rr512 | t2_hybrid_rr_lw_12b | ALL | success | 160 | 1.000 | 1.000 | +0.000 | [+0.000, +0.000] | 1.0000 |
+| t2_hybrid_rr_lw_e4b | t2_hybrid_rr_lw_12b | ALL | ndcg_class | 160 | 0.868 | 0.878 | +0.011 | [-0.002, +0.025] | 0.1151 |
+| t2_hybrid_rr_lw_e4b | t2_hybrid_rr_lw_12b | ALL | success | 160 | 1.000 | 1.000 | +0.000 | [+0.000, +0.000] | 1.0000 |

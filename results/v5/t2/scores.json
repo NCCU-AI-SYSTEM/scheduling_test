@@ -1,0 +1,526 @@
+{
+  "t2_bm25": {
+    "ALL": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.5133,
+      "ndcg_class": 0.5284,
+      "success": 0.9812
+    },
+    "topic": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.5133,
+      "ndcg_class": 0.5284,
+      "success": 0.9812
+    },
+    "_meta": {
+      "system": "v4",
+      "struct": true,
+      "planner": "reference",
+      "encoder": "",
+      "reranker": "",
+      "hype": false,
+      "cfg": {
+        "use_conditions": true,
+        "relax_min": 10,
+        "use_named": true,
+        "use_dense": false,
+        "use_bm25": true,
+        "rerank": false,
+        "rerank_k": 20,
+        "use_prefs": true,
+        "pref_weight": 0.3,
+        "use_eligibility": true,
+        "use_hype": false,
+        "merge_offerings": true,
+        "named_skips_conditions": false,
+        "use_assessment": true,
+        "soft_weight": 0.0,
+        "named_dual": false,
+        "listwise_model": "",
+        "listwise_n": 30
+      },
+      "raw_query": false,
+      "search_ms_p50": 17.0,
+      "search_ms_p95": 24.8,
+      "plan_s_p50": 0.0
+    }
+  },
+  "t2_dense": {
+    "ALL": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.7664,
+      "ndcg_class": 0.7907,
+      "success": 0.9938
+    },
+    "topic": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.7664,
+      "ndcg_class": 0.7907,
+      "success": 0.9938
+    },
+    "_meta": {
+      "system": "v4",
+      "struct": true,
+      "planner": "reference",
+      "encoder": "e5-large-instruct",
+      "reranker": "",
+      "hype": false,
+      "cfg": {
+        "use_conditions": true,
+        "relax_min": 10,
+        "use_named": true,
+        "use_dense": true,
+        "use_bm25": false,
+        "rerank": false,
+        "rerank_k": 20,
+        "use_prefs": true,
+        "pref_weight": 0.3,
+        "use_eligibility": true,
+        "use_hype": false,
+        "merge_offerings": true,
+        "named_skips_conditions": false,
+        "use_assessment": true,
+        "soft_weight": 0.0,
+        "named_dual": false,
+        "listwise_model": "",
+        "listwise_n": 30
+      },
+      "raw_query": false,
+      "search_ms_p50": 6.0,
+      "search_ms_p95": 12.0,
+      "plan_s_p50": 0.0
+    }
+  },
+  "t2_dense_rr512": {
+    "ALL": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.7829,
+      "ndcg_class": 0.8105,
+      "success": 0.9938
+    },
+    "topic": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.7829,
+      "ndcg_class": 0.8105,
+      "success": 0.9938
+    },
+    "_meta": {
+      "system": "v4",
+      "struct": true,
+      "planner": "reference",
+      "encoder": "e5-large-instruct",
+      "reranker": "qwen3-rerank-0.6b",
+      "hype": false,
+      "cfg": {
+        "use_conditions": true,
+        "relax_min": 10,
+        "use_named": true,
+        "use_dense": true,
+        "use_bm25": false,
+        "rerank": true,
+        "rerank_k": 20,
+        "use_prefs": true,
+        "pref_weight": 0.3,
+        "use_eligibility": true,
+        "use_hype": false,
+        "merge_offerings": true,
+        "named_skips_conditions": false,
+        "use_assessment": true,
+        "soft_weight": 0.0,
+        "named_dual": false,
+        "listwise_model": "",
+        "listwise_n": 30,
+        "listwise_gate": false
+      },
+      "raw_query": false,
+      "search_ms_p50": 204.3,
+      "search_ms_p95": 207.8,
+      "plan_s_p50": 0.0
+    }
+  },
+  "t2_dense_rr_lw_e4b": {
+    "ALL": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.8227,
+      "ndcg_class": 0.8479,
+      "success": 1.0
+    },
+    "topic": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.8227,
+      "ndcg_class": 0.8479,
+      "success": 1.0
+    },
+    "_meta": {
+      "system": "v4",
+      "struct": true,
+      "planner": "reference",
+      "encoder": "e5-large-instruct",
+      "reranker": "qwen3-rerank-0.6b",
+      "hype": false,
+      "cfg": {
+        "use_conditions": true,
+        "relax_min": 10,
+        "use_named": true,
+        "use_dense": true,
+        "use_bm25": false,
+        "rerank": true,
+        "rerank_k": 20,
+        "use_prefs": true,
+        "pref_weight": 0.3,
+        "use_eligibility": true,
+        "use_hype": false,
+        "merge_offerings": true,
+        "named_skips_conditions": false,
+        "use_assessment": true,
+        "soft_weight": 0.0,
+        "named_dual": false,
+        "listwise_model": "gemma4:e4b",
+        "listwise_n": 30,
+        "listwise_gate": false
+      },
+      "raw_query": false,
+      "search_ms_p50": 838.2,
+      "search_ms_p95": 928.7,
+      "plan_s_p50": 0.0
+    }
+  },
+  "t2_hybrid": {
+    "ALL": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.6956,
+      "ndcg_class": 0.7171,
+      "success": 0.9938
+    },
+    "topic": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.6956,
+      "ndcg_class": 0.7171,
+      "success": 0.9938
+    },
+    "_meta": {
+      "system": "v4",
+      "struct": true,
+      "planner": "reference",
+      "encoder": "e5-large-instruct",
+      "reranker": "",
+      "hype": false,
+      "cfg": {
+        "use_conditions": true,
+        "relax_min": 10,
+        "use_named": true,
+        "use_dense": true,
+        "use_bm25": true,
+        "rerank": false,
+        "rerank_k": 20,
+        "use_prefs": true,
+        "pref_weight": 0.3,
+        "use_eligibility": true,
+        "use_hype": false,
+        "merge_offerings": true,
+        "named_skips_conditions": false,
+        "use_assessment": true,
+        "soft_weight": 0.0,
+        "named_dual": false,
+        "listwise_model": "",
+        "listwise_n": 30
+      },
+      "raw_query": false,
+      "search_ms_p50": 19.9,
+      "search_ms_p95": 24.0,
+      "plan_s_p50": 0.0
+    }
+  },
+  "t2_hybrid_lw_e4b": {
+    "ALL": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.8011,
+      "ndcg_class": 0.8258,
+      "success": 1.0
+    },
+    "topic": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.8011,
+      "ndcg_class": 0.8258,
+      "success": 1.0
+    },
+    "_meta": {
+      "system": "v4",
+      "struct": true,
+      "planner": "reference",
+      "encoder": "e5-large-instruct",
+      "reranker": "",
+      "hype": false,
+      "cfg": {
+        "use_conditions": true,
+        "relax_min": 10,
+        "use_named": true,
+        "use_dense": true,
+        "use_bm25": true,
+        "rerank": false,
+        "rerank_k": 20,
+        "use_prefs": true,
+        "pref_weight": 0.3,
+        "use_eligibility": true,
+        "use_hype": false,
+        "merge_offerings": true,
+        "named_skips_conditions": false,
+        "use_assessment": true,
+        "soft_weight": 0.0,
+        "named_dual": false,
+        "listwise_model": "gemma4:e4b",
+        "listwise_n": 30
+      },
+      "raw_query": false,
+      "search_ms_p50": 689.1,
+      "search_ms_p95": 774.7,
+      "plan_s_p50": 0.0
+    }
+  },
+  "t2_hybrid_rr": {
+    "ALL": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.7396,
+      "ndcg_class": 0.7636,
+      "success": 1.0
+    },
+    "topic": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.7396,
+      "ndcg_class": 0.7636,
+      "success": 1.0
+    },
+    "_meta": {
+      "system": "v4",
+      "struct": true,
+      "planner": "reference",
+      "encoder": "e5-large-instruct",
+      "reranker": "qwen3-rerank-0.6b",
+      "hype": false,
+      "cfg": {
+        "use_conditions": true,
+        "relax_min": 10,
+        "use_named": true,
+        "use_dense": true,
+        "use_bm25": true,
+        "rerank": true,
+        "rerank_k": 20,
+        "use_prefs": true,
+        "pref_weight": 0.3,
+        "use_eligibility": true,
+        "use_hype": false,
+        "merge_offerings": true,
+        "named_skips_conditions": false,
+        "use_assessment": true,
+        "soft_weight": 0.0,
+        "named_dual": false,
+        "listwise_model": "",
+        "listwise_n": 30
+      },
+      "raw_query": false,
+      "search_ms_p50": 308.6,
+      "search_ms_p95": 373.6,
+      "plan_s_p50": 0.0
+    }
+  },
+  "t2_hybrid_rr512": {
+    "ALL": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.7419,
+      "ndcg_class": 0.7662,
+      "success": 1.0
+    },
+    "topic": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.7419,
+      "ndcg_class": 0.7662,
+      "success": 1.0
+    },
+    "_meta": {
+      "system": "v4",
+      "struct": true,
+      "planner": "reference",
+      "encoder": "e5-large-instruct",
+      "reranker": "qwen3-rerank-0.6b",
+      "hype": false,
+      "cfg": {
+        "use_conditions": true,
+        "relax_min": 10,
+        "use_named": true,
+        "use_dense": true,
+        "use_bm25": true,
+        "rerank": true,
+        "rerank_k": 20,
+        "use_prefs": true,
+        "pref_weight": 0.3,
+        "use_eligibility": true,
+        "use_hype": false,
+        "merge_offerings": true,
+        "named_skips_conditions": false,
+        "use_assessment": true,
+        "soft_weight": 0.0,
+        "named_dual": false,
+        "listwise_model": "",
+        "listwise_n": 30
+      },
+      "raw_query": false,
+      "search_ms_p50": 220.3,
+      "search_ms_p95": 251.3,
+      "plan_s_p50": 0.0
+    }
+  },
+  "t2_hybrid_rr_lw_12b": {
+    "ALL": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.8242,
+      "ndcg_class": 0.8529,
+      "success": 1.0
+    },
+    "topic": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.8242,
+      "ndcg_class": 0.8529,
+      "success": 1.0
+    },
+    "_meta": {
+      "system": "v4",
+      "struct": true,
+      "planner": "reference",
+      "encoder": "e5-large-instruct",
+      "reranker": "qwen3-rerank-0.6b",
+      "hype": false,
+      "cfg": {
+        "use_conditions": true,
+        "relax_min": 10,
+        "use_named": true,
+        "use_dense": true,
+        "use_bm25": true,
+        "rerank": true,
+        "rerank_k": 20,
+        "use_prefs": true,
+        "pref_weight": 0.3,
+        "use_eligibility": true,
+        "use_hype": false,
+        "merge_offerings": true,
+        "named_skips_conditions": false,
+        "use_assessment": true,
+        "soft_weight": 0.0,
+        "named_dual": false,
+        "listwise_model": "gemma4:12b",
+        "listwise_n": 30
+      },
+      "raw_query": false,
+      "search_ms_p50": 1652.5,
+      "search_ms_p95": 1767.9,
+      "plan_s_p50": 0.0
+    }
+  },
+  "t2_hybrid_rr_lw_e4b": {
+    "ALL": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.8135,
+      "ndcg_class": 0.8424,
+      "success": 1.0
+    },
+    "topic": {
+      "n": 160,
+      "distinct": 10.0,
+      "judged": 1.0,
+      "ndcg": 0.8135,
+      "ndcg_class": 0.8424,
+      "success": 1.0
+    },
+    "_meta": {
+      "system": "v4",
+      "struct": true,
+      "planner": "reference",
+      "encoder": "e5-large-instruct",
+      "reranker": "qwen3-rerank-0.6b",
+      "hype": false,
+      "cfg": {
+        "use_conditions": true,
+        "relax_min": 10,
+        "use_named": true,
+        "use_dense": true,
+        "use_bm25": true,
+        "rerank": true,
+        "rerank_k": 20,
+        "use_prefs": true,
+        "pref_weight": 0.3,
+        "use_eligibility": true,
+        "use_hype": false,
+        "merge_offerings": true,
+        "named_skips_conditions": false,
+        "use_assessment": true,
+        "soft_weight": 0.0,
+        "named_dual": false,
+        "listwise_model": "gemma4:e4b",
+        "listwise_n": 30
+      },
+      "raw_query": false,
+      "search_ms_p50": 845.1,
+      "search_ms_p95": 929.7,
+      "plan_s_p50": 0.0
+    }
+  },
+  "t2_prod": {
+    "ALL": {
+      "n": 160,
+      "distinct": 8.675,
+      "judged": 1.0,
+      "ndcg": 0.6207,
+      "ndcg_class": 0.5566,
+      "success": 0.9938
+    },
+    "topic": {
+      "n": 160,
+      "distinct": 8.675,
+      "judged": 1.0,
+      "ndcg": 0.6207,
+      "ndcg_class": 0.5566,
+      "success": 0.9938
+    },
+    "_meta": {
+      "system": "prod",
+      "ms_per_q": 10.5
+    }
+  }
+}

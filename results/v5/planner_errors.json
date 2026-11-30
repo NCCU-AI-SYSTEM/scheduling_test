@@ -1,0 +1,3802 @@
+{
+  "gemma4:12b": {
+    "n": 194,
+    "queries_with_error": 40,
+    "errors": 51,
+    "closed_share": 0.471,
+    "by_dim": {
+      "unit:extra": 25,
+      "kind:extra": 4,
+      "hour_range:wrong": 4,
+      "weekday:missing": 3,
+      "kind:missing": 2,
+      "weekday:extra": 2,
+      "point:extra": 2,
+      "course_lang:extra": 2,
+      "hour_range:missing": 1,
+      "hour_range:extra": 1,
+      "lmt_kind:extra": 1,
+      "lmt_kind:missing": 1,
+      "point:missing": 1,
+      "course_lang:wrong": 1,
+      "weekday:flipped": 1
+    },
+    "examples": [
+      {
+        "qid": "r009",
+        "query": "研究所的民法債編總論(一)有學長姐修過嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "研究所"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r011",
+        "query": "有沒有教 Python 資料分析的課，文組也修得來那種",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "文組"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r013",
+        "query": "想學投資理財，有沒有不是只給商院的入門課",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "商院"
+            ]
+          },
+          {
+            "unit": [
+              "商院"
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r020",
+        "query": "非法律系想懂一點民法，有沒有適合的入門課",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "非法律系"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r024",
+        "query": "外系能修的新聞寫作課有哪些",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "外系"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r027",
+        "query": "推薦數學系以外也能修的數學課",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "數學系以外"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r036",
+        "query": "想學財報怎麼看，有沒有非會計系的財報分析課",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "非會計系"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r044",
+        "query": "中文系以外的人可以修的文學課有推薦嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "中文系"
+            ]
+          },
+          {
+            "unit": [
+              "中文系"
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r052",
+        "query": "有沒有沒期中期末考、只交報告的選修",
+        "gold": [
+          {
+            "kind": [
+              "選修"
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {},
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "missing",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r054",
+        "query": "這學期必修很重，想找一門輕鬆的 2 學分課平衡",
+        "gold": [
+          {
+            "point": 2
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "必修"
+            ],
+            "point": 2.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r081",
+        "query": "有沒有可以歐趴的選修",
+        "gold": [
+          {
+            "kind": [
+              "選修"
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {},
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "missing",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r110",
+        "query": "一 D56 這個時段有沒有外院可以修的課",
+        "gold": [
+          {
+            "weekday": [
+              1
+            ],
+            "hour_range": [
+              13,
+              16
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "外院"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "hour_range",
+            "kind": "missing",
+            "side": "must"
+          },
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "weekday",
+            "kind": "missing",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r111",
+        "query": "微積分甲跟我的必修衝堂，有別的時段的班嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "必修"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r112",
+        "query": "晚上 EFG 有開什麼有趣的課",
+        "gold": [
+          {
+            "hour_range": [
+              18,
+              21
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "EFG"
+            ],
+            "hour_range": [
+              18,
+              24
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "hour_range",
+            "kind": "wrong",
+            "side": "must"
+          },
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r113",
+        "query": "二 34 跟四 34 都空著，可以填什麼",
+        "gold": [
+          {
+            "weekday": [
+              2,
+              4
+            ],
+            "hour_range": [
+              10,
+              12
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "weekday": [
+              2,
+              4
+            ],
+            "hour_range": [
+              14,
+              16
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "hour_range",
+            "kind": "wrong",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r115",
+        "query": "中午 56 有沒有不錯的通識",
+        "gold": [
+          {
+            "kind": [
+              "通識"
+            ],
+            "hour_range": [
+              14,
+              16
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "通識"
+            ],
+            "hour_range": [
+              12,
+              13
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "hour_range",
+            "kind": "wrong",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r116",
+        "query": "我只有週二跟週四有空，幫我找 2 學分的課",
+        "gold": [
+          {
+            "point": 2
+          },
+          {
+            "weekday": [
+              1,
+              3,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "pred": [
+          {
+            "weekday": [
+              2,
+              4
+            ],
+            "point": 2.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "weekday",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "weekday",
+            "kind": "missing",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r118",
+        "query": "早上 12 節的課有比較不擠的嗎",
+        "gold": [
+          {
+            "hour_range": [
+              8,
+              10
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "hour_range": [
+              12,
+              13
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "hour_range",
+            "kind": "wrong",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r120",
+        "query": "週一到週三下午都滿了，剩週四週五能排什麼",
+        "gold": [
+          {
+            "weekday": [
+              4,
+              5
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "weekday": [
+              4,
+              5
+            ],
+            "hour_range": [
+              13,
+              18
+            ]
+          },
+          {
+            "weekday": [
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "hour_range",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "weekday",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r121",
+        "query": "我還差 4 學分社會通識，有推薦的嗎",
+        "gold": [
+          {
+            "lmt_kind": [
+              "社會通識"
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "lmt_kind": [
+              "社會通識"
+            ],
+            "point": 4.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "point",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r122",
+        "query": "中級法文閱讀算人文通識還是跨領域？",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "lmt_kind": [
+              "人文通識",
+              "跨領域"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "lmt_kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r136",
+        "query": "中文通識還差 2 學分，有沒有寫作負擔小的",
+        "gold": [
+          {
+            "lmt_kind": [
+              "中文通識"
+            ],
+            "point": 2
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "通識"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "lmt_kind",
+            "kind": "missing",
+            "side": "must"
+          },
+          {
+            "dim": "point",
+            "kind": "missing",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r137",
+        "query": "外院可以修會計系的中級會計嗎？還是限本系",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "會計"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r141",
+        "query": "非本院可以選 EMI 的政治學概論嗎",
+        "gold": [
+          {
+            "course_lang": [
+              "英文"
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "course_lang": [
+              "EMI"
+            ]
+          },
+          {
+            "unit": [
+              "本院"
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "course_lang",
+            "kind": "wrong",
+            "side": "must"
+          },
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r143",
+        "query": "外系可以加簽西方文學經典與人文思維嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "外系"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r146",
+        "query": "碩士生要選大學部日文課，先修是大學修的可以嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "大學部"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r161",
+        "query": "不想修英文授課的，有中文班的國際金融嗎",
+        "gold": [
+          {
+            "course_lang": [
+              "中文"
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "course_lang": [
+              "中文"
+            ]
+          },
+          {
+            "course_lang": [
+              "英文"
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "course_lang",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r167",
+        "query": "外院排第 5 有可能上海商法嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "外院"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r174",
+        "query": "初級會計學(二)本系本班排 2 沒上，正常嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "本系"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r181",
+        "query": "資料庫管理一階排 1 不一定上？那是看什麼",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "資科"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r187",
+        "query": "想考公職，有沒有相關的課可以先修",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "先修"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r191",
+        "query": "想往行銷業走，商院外的人要修什麼",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "商院外"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r213",
+        "query": "想找週二或週四下午、外院能修、跟行銷有關的 3 學分課",
+        "gold": [
+          {
+            "weekday": [
+              2,
+              4
+            ],
+            "hour_range": [
+              13,
+              18
+            ],
+            "point": 3
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "外院"
+            ],
+            "weekday": [
+              2,
+              4
+            ],
+            "hour_range": [
+              13,
+              18
+            ],
+            "point": 3.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r216",
+        "query": "英文授課、給分不錯、跟數據分析有關，最好在週三",
+        "gold": [
+          {
+            "course_lang": [
+              "英文"
+            ],
+            "weekday": [
+              3
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "course_lang": [
+              "英文"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "weekday",
+            "kind": "missing",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r218",
+        "query": "週五沒課、loading 輕、自然通識 2 學分",
+        "gold": [
+          {
+            "lmt_kind": [
+              "自然通識"
+            ],
+            "point": 2
+          },
+          {
+            "weekday": [
+              5
+            ]
+          }
+        ],
+        "pred": [
+          {
+            "lmt_kind": [
+              "自然通識"
+            ],
+            "weekday": [
+              5
+            ],
+            "point": 2.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "weekday",
+            "kind": "flipped",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r222",
+        "query": "不想再修英文授課了，有沒有中文的經濟相關選修，週四以外",
+        "gold": [
+          {
+            "course_lang": [
+              "中文"
+            ],
+            "kind": [
+              "選修"
+            ]
+          },
+          {
+            "weekday": [
+              4
+            ]
+          }
+        ],
+        "pred": [
+          {
+            "course_lang": [
+              "中文"
+            ],
+            "kind": [
+              "選修"
+            ]
+          },
+          {
+            "course_lang": [
+              "英文"
+            ],
+            "weekday": [
+              4
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "course_lang",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r227",
+        "query": "找一堂可以學 Python、對找實習有幫助、外院也選得到的課",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "外院"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r230",
+        "query": "早上不要有課、週五不要有課，還要湊到 18 學分",
+        "gold": [
+          {},
+          {
+            "hour_range": [
+              8,
+              12
+            ],
+            "weekday": [
+              5
+            ]
+          }
+        ],
+        "pred": [
+          {
+            "point": 18.0
+          },
+          {
+            "weekday": [
+              5
+            ],
+            "hour_range": [
+              8,
+              12
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "point",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r235",
+        "query": "非本院、大三、週一晚上有空，有什麼社科院的選修",
+        "gold": [
+          {
+            "weekday": [
+              1
+            ],
+            "hour_range": [
+              18,
+              24
+            ],
+            "kind": [
+              "選修"
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "選修"
+            ],
+            "unit": [
+              "社科院"
+            ],
+            "weekday": [
+              1
+            ],
+            "hour_range": [
+              18,
+              24
+            ]
+          },
+          {
+            "unit": [
+              "本院"
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r244",
+        "query": "行銷 外院可修",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "外院"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      }
+    ]
+  },
+  "gemma4_12b.rules_rules_u": {
+    "n": 194,
+    "queries_with_error": 10,
+    "errors": 13,
+    "closed_share": 0.538,
+    "by_dim": {
+      "unit:extra": 4,
+      "kind:extra": 3,
+      "weekday:extra": 2,
+      "weekday:missing": 1,
+      "hour_range:extra": 1,
+      "lmt_kind:extra": 1,
+      "course_lang:extra": 1
+    },
+    "examples": [
+      {
+        "qid": "r013",
+        "query": "想學投資理財，有沒有不是只給商院的入門課",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "商"
+            ]
+          },
+          {
+            "unit": [
+              "商"
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r054",
+        "query": "這學期必修很重，想找一門輕鬆的 2 學分課平衡",
+        "gold": [
+          {
+            "point": 2
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "必修"
+            ],
+            "point": 2.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r080",
+        "query": "推薦涼甜的課，不一定要通識",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "通識"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r111",
+        "query": "微積分甲跟我的必修衝堂，有別的時段的班嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "必修"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r116",
+        "query": "我只有週二跟週四有空，幫我找 2 學分的課",
+        "gold": [
+          {
+            "point": 2
+          },
+          {
+            "weekday": [
+              1,
+              3,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "pred": [
+          {
+            "weekday": [
+              2,
+              4
+            ],
+            "point": 2.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "weekday",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "weekday",
+            "kind": "missing",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r120",
+        "query": "週一到週三下午都滿了，剩週四週五能排什麼",
+        "gold": [
+          {
+            "weekday": [
+              4,
+              5
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "weekday": [
+              4,
+              5
+            ]
+          },
+          {
+            "weekday": [
+              1,
+              2,
+              3
+            ],
+            "hour_range": [
+              13,
+              18
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "hour_range",
+            "kind": "extra",
+            "side": "must_not"
+          },
+          {
+            "dim": "weekday",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r122",
+        "query": "中級法文閱讀算人文通識還是跨領域？",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "lmt_kind": [
+              "人文通識"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "lmt_kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r137",
+        "query": "外院可以修會計系的中級會計嗎？還是限本系",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "會計"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r160",
+        "query": "日語聽力練習寫 EMI，是全英文還是中英夾雜？考試可以寫中文嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "course_lang": [
+              "英文"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "course_lang",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r235",
+        "query": "非本院、大三、週一晚上有空，有什麼社科院的選修",
+        "gold": [
+          {
+            "weekday": [
+              1
+            ],
+            "hour_range": [
+              18,
+              24
+            ],
+            "kind": [
+              "選修"
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "選修"
+            ],
+            "unit": [
+              "社科"
+            ],
+            "weekday": [
+              1
+            ],
+            "hour_range": [
+              18,
+              24
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      }
+    ]
+  },
+  "gemma4_12b.rules_rules_u_vote3": {
+    "n": 194,
+    "queries_with_error": 11,
+    "errors": 14,
+    "closed_share": 0.5,
+    "by_dim": {
+      "unit:extra": 5,
+      "kind:extra": 3,
+      "weekday:extra": 2,
+      "weekday:missing": 1,
+      "hour_range:extra": 1,
+      "lmt_kind:extra": 1,
+      "course_lang:extra": 1
+    },
+    "examples": [
+      {
+        "qid": "r013",
+        "query": "想學投資理財，有沒有不是只給商院的入門課",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "商"
+            ]
+          },
+          {
+            "unit": [
+              "商"
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r054",
+        "query": "這學期必修很重，想找一門輕鬆的 2 學分課平衡",
+        "gold": [
+          {
+            "point": 2
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "必修"
+            ],
+            "point": 2.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r080",
+        "query": "推薦涼甜的課，不一定要通識",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "通識"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r111",
+        "query": "微積分甲跟我的必修衝堂，有別的時段的班嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "必修"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r116",
+        "query": "我只有週二跟週四有空，幫我找 2 學分的課",
+        "gold": [
+          {
+            "point": 2
+          },
+          {
+            "weekday": [
+              1,
+              3,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "pred": [
+          {
+            "weekday": [
+              2,
+              4
+            ],
+            "point": 2.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "weekday",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "weekday",
+            "kind": "missing",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r120",
+        "query": "週一到週三下午都滿了，剩週四週五能排什麼",
+        "gold": [
+          {
+            "weekday": [
+              4,
+              5
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "weekday": [
+              4,
+              5
+            ]
+          },
+          {
+            "weekday": [
+              1,
+              2,
+              3
+            ],
+            "hour_range": [
+              13,
+              18
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "hour_range",
+            "kind": "extra",
+            "side": "must_not"
+          },
+          {
+            "dim": "weekday",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r122",
+        "query": "中級法文閱讀算人文通識還是跨領域？",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "lmt_kind": [
+              "人文通識"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "lmt_kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r137",
+        "query": "外院可以修會計系的中級會計嗎？還是限本系",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "會計"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r160",
+        "query": "日語聽力練習寫 EMI，是全英文還是中英夾雜？考試可以寫中文嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "course_lang": [
+              "英文"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "course_lang",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r184",
+        "query": "想考經濟所，大學部先修哪些課比較有幫助",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "經濟"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r235",
+        "query": "非本院、大三、週一晚上有空，有什麼社科院的選修",
+        "gold": [
+          {
+            "weekday": [
+              1
+            ],
+            "hour_range": [
+              18,
+              24
+            ],
+            "kind": [
+              "選修"
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "選修"
+            ],
+            "unit": [
+              "社科"
+            ],
+            "weekday": [
+              1
+            ],
+            "hour_range": [
+              18,
+              24
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      }
+    ]
+  },
+  "gemma4:e4b": {
+    "n": 194,
+    "queries_with_error": 46,
+    "errors": 62,
+    "closed_share": 0.726,
+    "by_dim": {
+      "kind:extra": 18,
+      "unit:extra": 12,
+      "hour_range:wrong": 5,
+      "lmt_kind:missing": 5,
+      "course_lang:extra": 4,
+      "kind:missing": 2,
+      "weekday:flipped": 2,
+      "weekday:wrong": 2,
+      "point:extra": 2,
+      "point:missing": 2,
+      "weekday:extra": 1,
+      "weekday:missing": 1,
+      "hour_range:extra": 1,
+      "course_lang:wrong": 1,
+      "unit:wrong": 1,
+      "hour_range:missing": 1,
+      "kind:flipped": 1,
+      "course_lang:missing": 1
+    },
+    "examples": [
+      {
+        "qid": "r009",
+        "query": "研究所的民法債編總論(一)有學長姐修過嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "必修"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r013",
+        "query": "想學投資理財，有沒有不是只給商院的入門課",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "選修"
+            ]
+          },
+          {
+            "unit": [
+              "商院"
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r020",
+        "query": "非法律系想懂一點民法，有沒有適合的入門課",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "非法律"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r024",
+        "query": "外系能修的新聞寫作課有哪些",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "外系"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r027",
+        "query": "推薦數學系以外也能修的數學課",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "非資科"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r036",
+        "query": "想學財報怎麼看，有沒有非會計系的財報分析課",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "非會計"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r039",
+        "query": "有沒有跟音樂欣賞有關，期末不用考試的",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {},
+          {
+            "kind": [
+              "考試"
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r044",
+        "query": "中文系以外的人可以修的文學課有推薦嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "非中文系"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r054",
+        "query": "這學期必修很重，想找一門輕鬆的 2 學分課平衡",
+        "gold": [
+          {
+            "point": 2
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "必修"
+            ],
+            "point": 2.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r059",
+        "query": "推薦全線上、不在意出席和分組的課",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "course_lang": [
+              "線上"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "course_lang",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r064",
+        "query": "有沒有那種去上課聽聽就好的營養學分",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "選修"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r109",
+        "query": "我週五想放假，有哪些選修不在週五",
+        "gold": [
+          {
+            "kind": [
+              "選修"
+            ]
+          },
+          {
+            "weekday": [
+              5
+            ]
+          }
+        ],
+        "pred": [
+          {
+            "weekday": [
+              5
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "missing",
+            "side": "must"
+          },
+          {
+            "dim": "weekday",
+            "kind": "flipped",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r110",
+        "query": "一 D56 這個時段有沒有外院可以修的課",
+        "gold": [
+          {
+            "weekday": [
+              1
+            ],
+            "hour_range": [
+              13,
+              16
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "weekday": [
+              5
+            ],
+            "hour_range": [
+              13,
+              18
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "hour_range",
+            "kind": "wrong",
+            "side": "must"
+          },
+          {
+            "dim": "weekday",
+            "kind": "wrong",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r111",
+        "query": "微積分甲跟我的必修衝堂，有別的時段的班嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "必修"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r112",
+        "query": "晚上 EFG 有開什麼有趣的課",
+        "gold": [
+          {
+            "hour_range": [
+              18,
+              21
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "hour_range": [
+              18,
+              24
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "hour_range",
+            "kind": "wrong",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r113",
+        "query": "二 34 跟四 34 都空著，可以填什麼",
+        "gold": [
+          {
+            "weekday": [
+              2,
+              4
+            ],
+            "hour_range": [
+              10,
+              12
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "weekday": [
+              2,
+              3,
+              4
+            ],
+            "hour_range": [
+              12,
+              18
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "hour_range",
+            "kind": "wrong",
+            "side": "must"
+          },
+          {
+            "dim": "weekday",
+            "kind": "wrong",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r115",
+        "query": "中午 56 有沒有不錯的通識",
+        "gold": [
+          {
+            "kind": [
+              "通識"
+            ],
+            "hour_range": [
+              14,
+              16
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "hour_range": [
+              12,
+              13
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "hour_range",
+            "kind": "wrong",
+            "side": "must"
+          },
+          {
+            "dim": "kind",
+            "kind": "missing",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r116",
+        "query": "我只有週二跟週四有空，幫我找 2 學分的課",
+        "gold": [
+          {
+            "point": 2
+          },
+          {
+            "weekday": [
+              1,
+              3,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "pred": [
+          {
+            "weekday": [
+              2,
+              4
+            ],
+            "point": 2.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "weekday",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "weekday",
+            "kind": "missing",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r118",
+        "query": "早上 12 節的課有比較不擠的嗎",
+        "gold": [
+          {
+            "hour_range": [
+              8,
+              10
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "hour_range": [
+              12,
+              13
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "hour_range",
+            "kind": "wrong",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r120",
+        "query": "週一到週三下午都滿了，剩週四週五能排什麼",
+        "gold": [
+          {
+            "weekday": [
+              4,
+              5
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "weekday": [
+              4,
+              5
+            ],
+            "hour_range": [
+              13,
+              18
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "hour_range",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r121",
+        "query": "我還差 4 學分社會通識，有推薦的嗎",
+        "gold": [
+          {
+            "lmt_kind": [
+              "社會通識"
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "lmt_kind": [
+              "社會通識"
+            ],
+            "point": 4.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "point",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r122",
+        "query": "中級法文閱讀算人文通識還是跨領域？",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "通識"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r129",
+        "query": "大四最後一學期還差 3 學分自然通識，選什麼最保險",
+        "gold": [
+          {
+            "lmt_kind": [
+              "自然通識"
+            ],
+            "point": 3
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "通識"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "lmt_kind",
+            "kind": "missing",
+            "side": "must"
+          },
+          {
+            "dim": "point",
+            "kind": "missing",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r136",
+        "query": "中文通識還差 2 學分，有沒有寫作負擔小的",
+        "gold": [
+          {
+            "lmt_kind": [
+              "中文通識"
+            ],
+            "point": 2
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "通識"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "lmt_kind",
+            "kind": "missing",
+            "side": "must"
+          },
+          {
+            "dim": "point",
+            "kind": "missing",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r137",
+        "query": "外院可以修會計系的中級會計嗎？還是限本系",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "會計"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r141",
+        "query": "非本院可以選 EMI 的政治學概論嗎",
+        "gold": [
+          {
+            "course_lang": [
+              "英文"
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "course_lang": [
+              "EMI"
+            ]
+          },
+          {
+            "unit": [
+              "本院"
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "course_lang",
+            "kind": "wrong",
+            "side": "must"
+          },
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r143",
+        "query": "外系可以加簽西方文學經典與人文思維嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "外系"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r144",
+        "query": "經濟全球化與台商大陸投資備註寫限大二以上，大一真的完全不行嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "選修"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r146",
+        "query": "碩士生要選大學部日文課，先修是大學修的可以嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "選修"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r157",
+        "query": "如果數學只有學測程度，國際組織跟得上嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "選修"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r160",
+        "query": "日語聽力練習寫 EMI，是全英文還是中英夾雜？考試可以寫中文嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "course_lang": [
+              "英文"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "course_lang",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r161",
+        "query": "不想修英文授課的，有中文班的國際金融嗎",
+        "gold": [
+          {
+            "course_lang": [
+              "中文"
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "course_lang": [
+              "中文"
+            ]
+          },
+          {
+            "course_lang": [
+              "英文"
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "course_lang",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r167",
+        "query": "外院排第 5 有可能上海商法嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "外院"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r171",
+        "query": "二階還有剩名額的課有哪些",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "選修"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r174",
+        "query": "初級會計學(二)本系本班排 2 沒上，正常嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "必修"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r198",
+        "query": "大學英文哪個老師比較好？想要不太點名的",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "course_lang": [
+              "英文"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "course_lang",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r214",
+        "query": "有沒有甜涼又不用分組、而且不是早八的社會通識",
+        "gold": [
+          {
+            "lmt_kind": [
+              "社會通識"
+            ]
+          },
+          {
+            "hour_range": [
+              8,
+              9
+            ]
+          }
+        ],
+        "pred": [
+          {
+            "kind": [
+              "通識"
+            ]
+          },
+          {
+            "hour_range": [
+              8,
+              9
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "lmt_kind",
+            "kind": "missing",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r218",
+        "query": "週五沒課、loading 輕、自然通識 2 學分",
+        "gold": [
+          {
+            "lmt_kind": [
+              "自然通識"
+            ],
+            "point": 2
+          },
+          {
+            "weekday": [
+              5
+            ]
+          }
+        ],
+        "pred": [
+          {
+            "kind": [
+              "通識"
+            ],
+            "weekday": [
+              5
+            ],
+            "point": 2.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "lmt_kind",
+            "kind": "missing",
+            "side": "must"
+          },
+          {
+            "dim": "weekday",
+            "kind": "flipped",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r220",
+        "query": "外院大二，想修法律系的課但不要太硬、不要早八",
+        "gold": [
+          {
+            "unit": [
+              "法律"
+            ]
+          },
+          {
+            "hour_range": [
+              8,
+              9
+            ]
+          }
+        ],
+        "pred": [
+          {
+            "unit": [
+              "大二"
+            ]
+          },
+          {
+            "hour_range": [
+              8,
+              9
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "wrong",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r224",
+        "query": "我還差人文通識 2 學分，想要甜、不點名、晚上的",
+        "gold": [
+          {
+            "lmt_kind": [
+              "人文通識"
+            ],
+            "point": 2,
+            "hour_range": [
+              18,
+              24
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "通識"
+            ],
+            "point": 2.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "hour_range",
+            "kind": "missing",
+            "side": "must"
+          },
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "lmt_kind",
+            "kind": "missing",
+            "side": "must"
+          }
+        ]
+      }
+    ]
+  },
+  "gemma4_e4b.rules_rules_u": {
+    "n": 194,
+    "queries_with_error": 13,
+    "errors": 15,
+    "closed_share": 0.467,
+    "by_dim": {
+      "kind:extra": 5,
+      "unit:extra": 3,
+      "weekday:extra": 2,
+      "weekday:missing": 1,
+      "hour_range:extra": 1,
+      "lmt_kind:extra": 1,
+      "course_lang:extra": 1,
+      "unit:missing": 1
+    },
+    "examples": [
+      {
+        "qid": "r009",
+        "query": "研究所的民法債編總論(一)有學長姐修過嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "必修"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r013",
+        "query": "想學投資理財，有沒有不是只給商院的入門課",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {},
+          {
+            "unit": [
+              "商"
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r054",
+        "query": "這學期必修很重，想找一門輕鬆的 2 學分課平衡",
+        "gold": [
+          {
+            "point": 2
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "必修"
+            ],
+            "point": 2.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r080",
+        "query": "推薦涼甜的課，不一定要通識",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "通識"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r111",
+        "query": "微積分甲跟我的必修衝堂，有別的時段的班嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "必修"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r116",
+        "query": "我只有週二跟週四有空，幫我找 2 學分的課",
+        "gold": [
+          {
+            "point": 2
+          },
+          {
+            "weekday": [
+              1,
+              3,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "pred": [
+          {
+            "weekday": [
+              2,
+              4
+            ],
+            "point": 2.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "weekday",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "weekday",
+            "kind": "missing",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r120",
+        "query": "週一到週三下午都滿了，剩週四週五能排什麼",
+        "gold": [
+          {
+            "weekday": [
+              4,
+              5
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "weekday": [
+              4,
+              5
+            ]
+          },
+          {
+            "weekday": [
+              1,
+              2,
+              3
+            ],
+            "hour_range": [
+              13,
+              18
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "hour_range",
+            "kind": "extra",
+            "side": "must_not"
+          },
+          {
+            "dim": "weekday",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r122",
+        "query": "中級法文閱讀算人文通識還是跨領域？",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "lmt_kind": [
+              "人文通識"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "lmt_kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r137",
+        "query": "外院可以修會計系的中級會計嗎？還是限本系",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "會計"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r160",
+        "query": "日語聽力練習寫 EMI，是全英文還是中英夾雜？考試可以寫中文嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "course_lang": [
+              "英文"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "course_lang",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r174",
+        "query": "初級會計學(二)本系本班排 2 沒上，正常嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "必修"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r220",
+        "query": "外院大二，想修法律系的課但不要太硬、不要早八",
+        "gold": [
+          {
+            "unit": [
+              "法律"
+            ]
+          },
+          {
+            "hour_range": [
+              8,
+              9
+            ]
+          }
+        ],
+        "pred": [
+          {},
+          {
+            "hour_range": [
+              8,
+              9
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "missing",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r235",
+        "query": "非本院、大三、週一晚上有空，有什麼社科院的選修",
+        "gold": [
+          {
+            "weekday": [
+              1
+            ],
+            "hour_range": [
+              18,
+              24
+            ],
+            "kind": [
+              "選修"
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "選修"
+            ],
+            "unit": [
+              "社科"
+            ],
+            "weekday": [
+              1
+            ],
+            "hour_range": [
+              18,
+              24
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      }
+    ]
+  },
+  "gemma4_e4b.rules_rules_u_vote3": {
+    "n": 194,
+    "queries_with_error": 11,
+    "errors": 13,
+    "closed_share": 0.538,
+    "by_dim": {
+      "kind:extra": 4,
+      "weekday:extra": 2,
+      "unit:extra": 2,
+      "weekday:missing": 1,
+      "hour_range:extra": 1,
+      "lmt_kind:extra": 1,
+      "course_lang:extra": 1,
+      "unit:missing": 1
+    },
+    "examples": [
+      {
+        "qid": "r009",
+        "query": "研究所的民法債編總論(一)有學長姐修過嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "必修"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r054",
+        "query": "這學期必修很重，想找一門輕鬆的 2 學分課平衡",
+        "gold": [
+          {
+            "point": 2
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "必修"
+            ],
+            "point": 2.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r080",
+        "query": "推薦涼甜的課，不一定要通識",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "通識"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r111",
+        "query": "微積分甲跟我的必修衝堂，有別的時段的班嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "必修"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r116",
+        "query": "我只有週二跟週四有空，幫我找 2 學分的課",
+        "gold": [
+          {
+            "point": 2
+          },
+          {
+            "weekday": [
+              1,
+              3,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "pred": [
+          {
+            "weekday": [
+              2,
+              4
+            ],
+            "point": 2.0
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "weekday",
+            "kind": "extra",
+            "side": "must"
+          },
+          {
+            "dim": "weekday",
+            "kind": "missing",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r120",
+        "query": "週一到週三下午都滿了，剩週四週五能排什麼",
+        "gold": [
+          {
+            "weekday": [
+              4,
+              5
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "weekday": [
+              4,
+              5
+            ]
+          },
+          {
+            "weekday": [
+              1,
+              2,
+              3
+            ],
+            "hour_range": [
+              13,
+              18
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "hour_range",
+            "kind": "extra",
+            "side": "must_not"
+          },
+          {
+            "dim": "weekday",
+            "kind": "extra",
+            "side": "must_not"
+          }
+        ]
+      },
+      {
+        "qid": "r122",
+        "query": "中級法文閱讀算人文通識還是跨領域？",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "lmt_kind": [
+              "人文通識"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "lmt_kind",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r137",
+        "query": "外院可以修會計系的中級會計嗎？還是限本系",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "unit": [
+              "會計"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r160",
+        "query": "日語聽力練習寫 EMI，是全英文還是中英夾雜？考試可以寫中文嗎",
+        "gold": [
+          {},
+          {}
+        ],
+        "pred": [
+          {
+            "course_lang": [
+              "英文"
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "course_lang",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r220",
+        "query": "外院大二，想修法律系的課但不要太硬、不要早八",
+        "gold": [
+          {
+            "unit": [
+              "法律"
+            ]
+          },
+          {
+            "hour_range": [
+              8,
+              9
+            ]
+          }
+        ],
+        "pred": [
+          {},
+          {
+            "hour_range": [
+              8,
+              9
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "missing",
+            "side": "must"
+          }
+        ]
+      },
+      {
+        "qid": "r235",
+        "query": "非本院、大三、週一晚上有空，有什麼社科院的選修",
+        "gold": [
+          {
+            "weekday": [
+              1
+            ],
+            "hour_range": [
+              18,
+              24
+            ],
+            "kind": [
+              "選修"
+            ]
+          },
+          {}
+        ],
+        "pred": [
+          {
+            "kind": [
+              "選修"
+            ],
+            "unit": [
+              "社科"
+            ],
+            "weekday": [
+              1
+            ],
+            "hour_range": [
+              18,
+              24
+            ]
+          },
+          {}
+        ],
+        "errors": [
+          {
+            "dim": "unit",
+            "kind": "extra",
+            "side": "must"
+          }
+        ]
+      }
+    ]
+  }
+}
