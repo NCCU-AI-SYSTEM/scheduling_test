@@ -167,14 +167,14 @@ GOLD = [
     G("r126", intents="out_of_scope"),
     G("r127", intents="out_of_scope"),
     G("r128", must={"kind": ["體育"]}, prefs="popularity-"),
-    G("r129", must={"lmt_kind": ["自然通識"], "point": 3}, prefs="popularity-"),
+    G("r129", must={"lmt_kind": ["自然通識"]}, prefs="popularity-"),  # 2026/11/29 使用者：還差 N 學分不限單門學分，由推薦層湊
     G("r130", intents="out_of_scope"),
     G("r131", intents="out_of_scope"),
     G("r132", intents="unsupported"),
     G("r133", intents="out_of_scope"),
     G("r134", intents="out_of_scope"),
     G("r135", intents="out_of_scope"),
-    G("r136", must={"lmt_kind": ["中文通識"], "point": 2}, prefs="workload-"),
+    G("r136", must={"lmt_kind": ["中文通識"]}, prefs="workload-"),  # 2026/11/29 使用者：還差 N 學分不限單門學分，由推薦層湊
     G("r137", nc="中級會計學", intents="lookup eligibility"),
     G("r138", intents="out_of_scope"),
     G("r139", nc="電視文化研究", intents="lookup eligibility"),
@@ -200,7 +200,7 @@ GOLD = [
     G("r159", must={"course_lang": ["英文"], "kind": ["通識"]}, prefs="difficulty-"),
     G("r160", nc="日語聽力練習", intents="lookup"),
     G("r161", "國際金融", must={"course_lang": ["中文"]}),
-    G("r162", "英文口說、討論", must={"course_lang": ["英文"]}),
+    G("r162", "英文口說", must={"course_lang": ["英文"]}, prefs="interaction+"),  # 2026/11/30 討論多改由 interaction 偏好表達（授課方式比例）
     G("r163", intents="unsupported"),
     G("r164", intents="out_of_scope"),
     G("r165", nc="AI、性別與勞動", intents="lookup enroll_chance"),
@@ -231,7 +231,7 @@ GOLD = [
     G("r190", intents="out_of_scope"),
     G("r191", "行銷", intents="search eligibility"),
     G("r192", intents="out_of_scope"),
-    G("r193", nc="統計學", intents="lookup compare review"),
+    G("r193", nc="統計學", nt="黃琴唐、徐漢陽", intents="lookup compare review"),  # 2026/11/29 使用者：指定這兩位老師；兩位在 114-2 都沒開統計學
     G("r194", nc="投資學", intents="lookup compare review"),
     G("r195", nc="會計學", intents="lookup compare"),
     G("r196", nc="程式設計", intents="lookup compare"),
@@ -256,7 +256,7 @@ GOLD = [
     G("r215", must={"kind": ["通識"]}, mnot={"weekday": [1]}, prefs="group_work- workload-"),
     G("r216", "數據分析", must={"course_lang": ["英文"], "weekday": [3]}, prefs="grading+"),
     G("r217", "程式設計", prefs="difficulty- popularity-", intents="search enroll_chance"),
-    G("r218", must={"lmt_kind": ["自然通識"], "point": 2}, mnot={"weekday": [5]}, prefs="workload-"),
+    G("r218", must={"lmt_kind": ["自然通識"], "point": 2, "weekday": [5]}, prefs="workload-"),  # 2026/11/29 使用者：週五沒課＝週五還空著，想排週五
     G("r219", "心理學", prefs="attendance- workload-"),
     G("r220", "法律", must={"unit": ["法律"]}, mnot={"hour_range": EARLY8}, prefs="difficulty-",
       intents="search eligibility"),
@@ -264,11 +264,11 @@ GOLD = [
     G("r222", "經濟", must={"course_lang": ["中文"], "kind": ["選修"]}, mnot={"weekday": [4]}),
     G("r223", "財務金融", must={"weekday": [3], "hour_range": AFTERNOON}, prefs="popularity-",
       intents="search eligibility enroll_chance"),
-    G("r224", must={"lmt_kind": ["人文通識"], "point": 2, "hour_range": EVENING}, prefs="grading+ attendance-"),
+    G("r224", must={"lmt_kind": ["人文通識"], "hour_range": EVENING}, prefs="grading+ attendance-"),  # 2026/11/29 使用者：還差 N 學分不限單門學分，由推薦層湊
     G("r225", "AI 應用（不需寫程式）", prefs="difficulty-"),
     G("r226", nc="統計學", prefs="difficulty-", intents="lookup compare review"),
     G("r227", "Python 程式設計", prefs="usefulness+", intents="search eligibility"),
-    G("r228", "以討論或實作為主的課", must={"course_lang": ["英文"]}),
+    G("r228", must={"course_lang": ["英文"]}, prefs="interaction+"),  # 2026/11/30 討論多改由 interaction 偏好表達（授課方式比例）
     G("r229", must={"lmt_kind": ["社會通識"]}, intents="search eligibility"),
     G("r230", mnot={"hour_range": MORNING, "weekday": [5]}),
     G("r231", "伴侶與婚姻諮商", intents="search compare"),

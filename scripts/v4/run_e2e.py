@@ -28,6 +28,7 @@ import math
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -35,11 +36,12 @@ from tqdm import tqdm
 
 from src.eval.conditions import satisfies
 from src.parsers.base import ConditionResult
-from src.v4.catalog import load_catalog
-from src.v4.planner import Plan, plan
+from src.v4.catalog import load_catalog, offering_teachers, teacher_match
+from src.v4.planner import Plan, plan, with_assessment
 
 ROOT = Path(__file__).resolve().parents[2]
 EVAL = ROOT / "data" / "v4" / "rset"
+GOLD = EVAL / "r_gold.jsonl"   # --gold switches the query set (e.g. T2); its qrels live next to it
 PLANS = ROOT / "data" / "v4" / "plans"
 OUT = ROOT / "results" / "v4" / "e2e"
 
@@ -53,7 +55,11 @@ def _norm(s: str) -> str:
 
 
 def load_r() -> list[dict]:
-    return [r for r in (json.loads(x) for x in (EVAL / "r_gold.jsonl").open(encoding="utf-8")) if r.get("ref")]
+    return [r for r in (json.loads(x) for x in GOLD.open(encoding="utf-8")) if r.get("ref")]
+
+
+def qrels_path() -> Path:
+    return EVAL / "r_qrels.jsonl" if GOLD == EVAL / "r_gold.jsonl" else GOLD.with_name(GOLD.stem + "_qrels.jsonl")
 
 
 def ref_plan(r: dict) -> Plan:
@@ -86,6 +92,14 @@ def load_plans(model: str) -> dict[str, Plan]:
         d = json.loads(x)
         out[d["qid"]] = Plan.from_dict(d, d["seconds"], d["ok"])
     return out
+
+
+def with_query_assessment(plans: dict[str, Plan], rows: list[dict]) -> dict[str, Plan]:
+    """Cached plan rows lose assessment conditions (sanitize() drops the key), so re-derive them
+    from each query with the same rules plan() applies; otherwise the R-set never runs the
+    assessment filter (found 2026/11/30)."""
+    query = {r["qid"]: r["query"] for r in rows}
+    return {qid: with_assessment(p, query[qid]) if qid in query else p for qid, p in plans.items()}
 
 
 # ── run ──────────────────────────────────────────────────────────────────────
@@ -154,8 +168,10 @@ def stage_run(a) -> None:
     cfg = Config(use_conditions=not a.no_cond, use_named=not a.no_named, use_dense=enc is not None,
                  rerank=rr is not None, use_prefs=not a.no_prefs, use_hype=hype is not None,
                  use_bm25=not a.no_bm25, merge_offerings=a.merge, named_skips_conditions=a.named_fix,
-                 rerank_k=a.rerank_k)
-    plans = {r["qid"]: ref_plan(r) for r in rows} if a.planner == "reference" else load_plans(a.planner)
+                 soft_weight=a.soft_weight, named_dual=a.named_dual, rerank_k=a.rerank_k,
+                 listwise_model=a.listwise, listwise_n=a.listwise_n, listwise_gate=a.listwise_gate)
+    plans = ({r["qid"]: ref_plan(r) for r in rows} if a.planner == "reference"
+             else with_query_assessment(load_plans(a.planner), rows))
     if a.raw_query:  # baseline: no planning at all, the sentence goes straight to retrieval
         plans = {r["qid"]: Plan(need=r["query"]) for r in rows}
     if a.text_raw:  # ablation: keep the plan's conditions, but retrieve with the full sentence
@@ -163,7 +179,7 @@ def stage_run(a) -> None:
             plans[r["qid"]].need = r["query"]
     runs, times, plan_s, rr_times, f_times, r_times = {}, [], [], [], [], []
     for r in tqdm(rows):
-        p = plans[r["qid"]]
+        p = plans.get(r["qid"]) or Plan(need=r["query"])  # a failed or interrupted planning run
         hits = search.search(p, r["query"], 10, cfg)
         runs[r["qid"]] = [h.course_id for h in hits]
         times.append(search.timing["total"])
@@ -211,7 +227,7 @@ def stage_judge(workers: int) -> None:
 
     rows = {r["qid"]: r for r in load_r()}
     by_id = {c.course_id: c.course for c in load_catalog(with_reviews=False)}
-    qpath = EVAL / "r_qrels.jsonl"
+    qpath = qrels_path()
     have = set()
     if qpath.exists():
         have = {(d["qid"], d["course_id"]) for d in (json.loads(x) for x in qpath.open(encoding="utf-8"))}
@@ -233,119 +249,153 @@ def stage_judge(workers: int) -> None:
 
 # ── score ────────────────────────────────────────────────────────────────────
 
+@dataclass
+class ScoreContext:
+    """Everything per-query scoring reads; built once per score stage."""
+    meta: dict[str, dict]                     # course_id -> condition meta
+    cmap: dict[str, object]                   # course_id -> catalog course (.course.name / .teacher)
+    aspects: dict[str, dict]                  # course_id -> aspect scores
+    qrels: dict[str, dict[str, int]]          # qid -> course_id -> judge grade
+    key_of: dict[str, tuple] = field(default_factory=dict)         # course_id -> class key
+    members: dict[tuple, list[str]] = field(default_factory=dict)  # class key -> course_ids
+    ideal: dict[str, float] = field(default_factory=dict)          # qid -> ideal DCG by course code
+    ideal_class: dict[str, float] = field(default_factory=dict)    # qid -> ideal DCG by class
+
+
+def _dcg(gains: list[int]) -> float:
+    return sum((2 ** x - 1) / math.log2(i + 2) for i, x in enumerate(gains))
+
+
+def _offering(ref: dict, ctx: ScoreContext) -> str:
+    """The named teachers that count as a hit. A named teacher who does not teach the named
+    course this term drops out, the same rule as V4Search._named_teachers: for 統計學黃琴唐跟徐漢陽
+    any 統計學 is the right answer, shown with a notice (r193, 2026/11/30)."""
+    named_t = ref.get("named_teacher") or ""
+    if not (named_t and ref.get("named_course")):
+        return named_t
+    want = _norm(ref["named_course"])
+    offered = [c.course.teacher for c in ctx.cmap.values() if want in _norm(c.course.name)]
+    return "、".join(offering_teachers(named_t, offered)[0]) if offered else named_t
+
+
+def gain(r: dict, cid: str, ctx: ScoreContext) -> int | None:
+    ref = r["ref"]
+    if cid not in ctx.meta:
+        return 0
+    cond = ConditionResult(must=ref["must"], must_not=ref["must_not"])
+    if (cond.must or cond.must_not) and not satisfies(ctx.meta[cid], cond):
+        return 0
+    if _is_lookup(r) and not ref["need"].strip():
+        c = ctx.cmap[cid].course
+        ok_c = not ref.get("named_course") or _norm(ref["named_course"]) in _norm(c.name)
+        teachers = _offering(ref, ctx)
+        ok_t = not teachers or teacher_match(teachers, c.teacher)
+        return 3 if ok_c and ok_t else 0
+    if ref["need"].strip():
+        return ctx.qrels.get(r["qid"], {}).get(cid)
+    return 3
+
+
+def _cgain(r: dict, key, ctx: ScoreContext) -> int | None:
+    known = [g for g in (gain(r, c, ctx) for c in ctx.members[key]) if g is not None]
+    return max(known) if known else None
+
+
+def ideal_dcg(r: dict, ctx: ScoreContext) -> float:
+    pool = ctx.qrels.get(r["qid"], {}) if r["ref"]["need"].strip() else ctx.meta
+    return _dcg(sorted((gain(r, c, ctx) or 0 for c in pool), reverse=True)[:10])
+
+
+def ideal_class_dcg(r: dict, ctx: ScoreContext) -> float:
+    keys = ({ctx.key_of[c] for c in ctx.qrels.get(r["qid"], {}) if c in ctx.key_of} if r["ref"]["need"].strip()
+            else set(ctx.members))
+    return _dcg(sorted((_cgain(r, k, ctx) or 0 for k in keys), reverse=True)[:10])
+
+
+def _pref_align(r: dict, top: list[str], ctx: ScoreContext) -> float | None:
+    prefs = [p for p in r["ref"].get("prefs", []) if p.get("want") in ("low", "high")]
+    vals = []
+    for cid in top[:5]:
+        for p in prefs:
+            v = ctx.aspects.get(cid, {}).get(p["aspect"])
+            if v is not None:
+                vals.append((3 - v) / 2 if p["want"] == "low" else (v - 3) / 2)
+    return float(np.mean(vals)) if vals else None
+
+
+def query_metrics(r: dict, ranked: list[str], ctx: ScoreContext) -> tuple[list[str], dict] | None:
+    """(groups, metrics) for one query's top 10. None: the R-set does not score this query.
+    Empty groups: a preference-only query whose top 5 has no aspect evidence."""
+    if {"out_of_scope", "unsupported"} & set(r["ref"].get("intents", [])):
+        return None
+    qid, ref = r["qid"], r["ref"]
+    if qid not in ctx.ideal:
+        ctx.ideal[qid] = ideal_dcg(r, ctx)
+        ctx.ideal_class[qid] = ideal_class_dcg(r, ctx)
+    raw = [gain(r, c, ctx) for c in ranked[:10]]
+    g = [x or 0 for x in raw]
+    m = {"ndcg": _dcg(g) / ctx.ideal[qid] if ctx.ideal[qid] else 0.0,
+         "success": float(any(x >= 2 for x in g)),
+         "judged": sum(x is not None for x in raw) / max(1, len(raw))}
+    seen, cg = set(), []
+    for c in ranked[:10]:
+        key = ctx.key_of.get(c, c)
+        cg.append(0 if key in seen or key not in ctx.members else (_cgain(r, key, ctx) or 0))
+        seen.add(key)
+    m["ndcg_class"] = _dcg(cg) / ctx.ideal_class[qid] if ctx.ideal_class[qid] else 0.0
+    m["distinct"] = len(seen)
+    cond = ConditionResult(must=ref["must"], must_not=ref["must_not"])
+    if cond.must or cond.must_not:
+        m["p_cond"] = (sum(satisfies(ctx.meta[c], cond) for c in ranked[:10] if c in ctx.meta)
+                       / max(1, len(ranked[:10])))
+    if _is_lookup(r) and not ref["need"].strip():
+        rank = next((i for i, x in enumerate(g) if x == 3), None)
+        m["mrr"] = 1 / (rank + 1) if rank is not None else 0.0
+        m["hit1"] = float(rank == 0)
+    pa = _pref_align(r, ranked, ctx)
+    if pa is not None and ref.get("prefs"):
+        m["pref_align"] = pa
+    pref_only = not ref["need"].strip() and not _is_lookup(r) and not (cond.must or cond.must_not)
+    if pref_only:  # every course "matches"; only the preference ordering is measurable
+        if "pref_align" not in m:
+            return [], {}
+        return ["pref_only", "has_pref"], {"pref_align": m["pref_align"]}
+    groups = ["ALL", "lookup" if _is_lookup(r) else ("topic" if ref["need"].strip() else "cond_only")]
+    if cond.must or cond.must_not:
+        groups.append("has_cond")
+    if ref.get("prefs"):
+        groups.append("has_pref")
+    return groups, m
+
+
 def stage_score(aspect_file: str) -> None:
     from src.v4.aspects import build_aspects
+    from src.v4.offering import group_offerings
 
     rows = {r["qid"]: r for r in load_r()}
     cat = load_catalog()
-    meta = {c.course_id: c.meta for c in cat}
-    cmap = {c.course_id: c for c in cat}
-    aspects = build_aspects(cat, Path(aspect_file) if aspect_file else None)
     qrels: dict[str, dict[str, int]] = {}
-    qpath = EVAL / "r_qrels.jsonl"
+    qpath = qrels_path()
     if qpath.exists():
         for x in qpath.open(encoding="utf-8"):
             d = json.loads(x)
             qrels.setdefault(d["qid"], {})[d["course_id"]] = d["grade"]
-
-    def gain(r: dict, cid: str) -> int | None:
-        ref = r["ref"]
-        if cid not in meta:
-            return 0
-        cond = ConditionResult(must=ref["must"], must_not=ref["must_not"])
-        if (cond.must or cond.must_not) and not satisfies(meta[cid], cond):
-            return 0
-        if _is_lookup(r) and not ref["need"].strip():
-            c = cmap[cid].course
-            ok_c = not ref.get("named_course") or _norm(ref["named_course"]) in _norm(c.name)
-            ok_t = not ref.get("named_teacher") or ref["named_teacher"] in c.teacher
-            return 3 if ok_c and ok_t else 0
-        if ref["need"].strip():
-            return qrels.get(r["qid"], {}).get(cid)
-        return 3
-
-    def ideal(r: dict) -> float:
-        ref = r["ref"]
-        if ref["need"].strip():
-            gs = sorted((gain(r, c) or 0 for c in qrels.get(r["qid"], {})), reverse=True)[:10]
-        else:
-            gs = sorted((gain(r, c) or 0 for c in meta), reverse=True)[:10]
-        return sum((2 ** g - 1) / math.log2(i + 2) for i, g in enumerate(gs))
-
-    ideal_cache = {qid: ideal(r) for qid, r in rows.items()}
-
     # class level: cross-listed codes of one class count once, gain = best member gain
-    from src.v4.offering import group_offerings
-
     offs = group_offerings(cat)
-    key_of = {cid: o.key for o in offs for cid in o.course_ids}
-    members = {o.key: o.course_ids for o in offs}
-
-    def cgain(r: dict, key) -> int | None:
-        known = [g for g in (gain(r, c) for c in members[key]) if g is not None]
-        return max(known) if known else None
-
-    def ideal_class(r: dict) -> float:
-        keys = ({key_of[c] for c in qrels.get(r["qid"], {}) if c in key_of} if r["ref"]["need"].strip()
-                else set(members))
-        gs = sorted((cgain(r, k) or 0 for k in keys), reverse=True)[:10]
-        return sum((2 ** g - 1) / math.log2(i + 2) for i, g in enumerate(gs))
-
-    ideal_class_cache = {qid: ideal_class(r) for qid, r in rows.items()}
-
-    def pref_align(r: dict, top: list[str]) -> float | None:
-        prefs = [p for p in r["ref"].get("prefs", []) if p.get("want") in ("low", "high")]
-        vals = []
-        for cid in top[:5]:
-            for p in prefs:
-                v = aspects.get(cid, {}).get(p["aspect"])
-                if v is not None:
-                    vals.append((3 - v) / 2 if p["want"] == "low" else (v - 3) / 2)
-        return float(np.mean(vals)) if vals else None
-
-    out = {}
+    ctx = ScoreContext(meta={c.course_id: c.meta for c in cat}, cmap={c.course_id: c for c in cat},
+                       aspects=build_aspects(cat, Path(aspect_file) if aspect_file else None), qrels=qrels,
+                       key_of={cid: o.key for o in offs for cid in o.course_ids},
+                       members={o.key: o.course_ids for o in offs})
+    out, per_query = {}, []
     for name, run in load_runs().items():
         groups: dict[str, list[dict]] = {}
         for qid, ranked in run.items():
             r = rows.get(qid)
-            if r is None or {"out_of_scope", "unsupported"} & set(r["ref"].get("intents", [])):
+            res = query_metrics(r, ranked, ctx) if r is not None else None
+            if res is None or not res[0]:
                 continue
-            raw = [gain(r, c) for c in ranked[:10]]
-            g = [x or 0 for x in raw]
-            dcg = sum((2 ** x - 1) / math.log2(i + 2) for i, x in enumerate(g))
-            m = {"ndcg": dcg / ideal_cache[qid] if ideal_cache[qid] else 0.0,
-                 "success": float(any(x >= 2 for x in g)),
-                 "judged": sum(x is not None for x in raw) / max(1, len(raw))}
-            seen, cg = set(), []
-            for c in ranked[:10]:
-                key = key_of.get(c, c)
-                cg.append(0 if key in seen or key not in members else (cgain(r, key) or 0))
-                seen.add(key)
-            cdcg = sum((2 ** x - 1) / math.log2(i + 2) for i, x in enumerate(cg))
-            m["ndcg_class"] = cdcg / ideal_class_cache[qid] if ideal_class_cache[qid] else 0.0
-            m["distinct"] = len(seen)
-            ref = r["ref"]
-            cond = ConditionResult(must=ref["must"], must_not=ref["must_not"])
-            if cond.must or cond.must_not:
-                m["p_cond"] = sum(satisfies(meta[c], cond) for c in ranked[:10] if c in meta) / max(1, len(ranked[:10]))
-            if _is_lookup(r) and not ref["need"].strip():
-                rank = next((i for i, x in enumerate(g) if x == 3), None)
-                m["mrr"] = 1 / (rank + 1) if rank is not None else 0.0
-                m["hit1"] = float(rank == 0)
-            pa = pref_align(r, ranked)
-            if pa is not None and ref.get("prefs"):
-                m["pref_align"] = pa
-            pref_only = not ref["need"].strip() and not _is_lookup(r) and not (cond.must or cond.must_not)
-            if pref_only:  # every course "matches"; only the preference ordering is measurable
-                if "pref_align" in m:
-                    groups.setdefault("pref_only", []).append({"pref_align": m["pref_align"]})
-                    groups.setdefault("has_pref", []).append({"pref_align": m["pref_align"]})
-                continue
-            kinds = ["ALL", "lookup" if _is_lookup(r) else ("topic" if ref["need"].strip() else "cond_only")]
-            if cond.must or cond.must_not:
-                kinds.append("has_cond")
-            if ref.get("prefs"):
-                kinds.append("has_pref")
+            kinds, m = res
+            per_query.append({"system": name, "qid": qid, "groups": kinds, **m})
             for k in kinds:
                 groups.setdefault(k, []).append(m)
         out[name] = {k: {"n": len(v)} | {key: round(float(np.mean([x[key] for x in v if key in x])), 4)
@@ -355,6 +405,9 @@ def stage_score(aspect_file: str) -> None:
         if meta_path.exists():
             out[name]["_meta"] = json.loads(meta_path.read_text())
     (OUT / "scores.json").write_text(json.dumps(out, ensure_ascii=False, indent=2))
+    with (OUT / "per_query.jsonl").open("w", encoding="utf-8") as f:
+        for row in per_query:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
     hdr = (f"{'system':30s} {'nDCG':>6s} {'Succ':>6s} {'Pcond':>6s} {'MRR':>6s} {'Pref@5':>6s} {'topic':>6s} "
            f"{'judged':>6s} {'nDCGcls':>7s} {'distinct':>8s}")
     print(hdr)
@@ -367,6 +420,7 @@ def stage_score(aspect_file: str) -> None:
 
 
 def main() -> None:
+    global OUT, GOLD
     p = argparse.ArgumentParser()
     p.add_argument("stage", choices=["plan", "run", "judge", "score"])
     p.add_argument("--planner", default="gemma4:e4b")
@@ -377,7 +431,8 @@ def main() -> None:
     p.add_argument("--device", default="cuda", help="encoder and reranker device")
     p.add_argument("--threads", type=int, default=0, help="torch CPU threads when --device cpu")
     p.add_argument("--rerank-k", type=int, default=20)
-    p.add_argument("--rerank-maxlen", type=int, default=0, help="truncate each (query, course) pair")
+    p.add_argument("--rerank-maxlen", "--rerank-max-len", dest="rerank_maxlen", type=int, default=0,
+                   help="truncate each (query, course) pair; 0 keeps the reranker default (Qwen3 1536)")
     p.add_argument("--rerank-int8", action="store_true", help="dynamic int8 quantisation (CPU)")
     p.add_argument("--pg", choices=["", "whitespace", "ngram", "jieba"], default="",
                    help="rank in PostgreSQL (V4_PG_DSN) with this pg_search tokenizer")
@@ -395,8 +450,19 @@ def main() -> None:
     p.add_argument("--merge", action="store_true", help="one hit per class (cross-listed codes merged)")
     p.add_argument("--named-fix", action="store_true", help="named-course queries skip condition filtering")
     p.add_argument("--struct", action="store_true", help="read courses, aspects, vectors, aliases from course_struct.db")
+    p.add_argument("--rerank-k", type=int, default=20)
+    p.add_argument("--listwise", default="", help="Ollama model for listwise reordering of the head (C1)")
+    p.add_argument("--listwise-n", type=int, default=30)
+    p.add_argument("--listwise-gate", action="store_true", help="no listwise for plans with preferences or names")
+    p.add_argument("--soft-weight", type=float, default=0.0, help="bonus for plan.cond.should (vote plans)")
+    p.add_argument("--named-dual", action="store_true", help="named lookup unfiltered beside the filtered search")
     p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--gold", default="", help="query set other than the R-set, e.g. data/v5/tset/t2_draft.jsonl")
+    p.add_argument("--out-dir", default=str(OUT), help="where runs, scores.json and per_query.jsonl live")
     a = p.parse_args()
+    OUT = Path(a.out_dir)
+    if a.gold:
+        GOLD = Path(a.gold)
     if a.stage == "plan":
         stage_plan(a.planner, a.workers)
     elif a.stage == "run":

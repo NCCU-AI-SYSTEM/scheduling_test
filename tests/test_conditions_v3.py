@@ -60,3 +60,37 @@ def test_kind_codes_follow_catalogue():
     assert satisfies(ge, ConditionResult(must={"kind": ["通識"]}))
     assert not satisfies(group, ConditionResult(must={"kind": ["通識"]}))
     assert satisfies(group, ConditionResult(must={"kind": ["群修"]}))
+
+
+# 跨領域通識只要列了該類別就能抵（ROADMAP §8 E1）
+CROSS = {"kind": 0, "name": "社會創新與永續", "lmt_kind": "跨領域(社會、自然)", "sessions": []}
+SOCIAL = {"kind": 4, "name": "社會學與生活", "lmt_kind": "社會通識", "sessions": []}
+
+
+def test_ge_must_accepts_cross_domain_listing_the_category():
+    c = ConditionResult(must={"lmt_kind": ["社會通識"]})
+    assert satisfies(CROSS, c)
+    assert satisfies(SOCIAL, c)
+    assert not satisfies(CROSS, ConditionResult(must={"lmt_kind": ["人文通識"]}))
+
+
+def test_ge_must_any_of_several_categories():
+    assert satisfies(CROSS, ConditionResult(must={"lmt_kind": ["人文通識", "自然通識"]}))
+
+
+def test_ge_must_cross_domain_label_itself():
+    assert satisfies(CROSS, ConditionResult(must={"lmt_kind": ["跨領域通識"]}))
+    assert not satisfies(SOCIAL, ConditionResult(must={"lmt_kind": ["跨領域通識"]}))
+
+
+def test_ge_must_not_keeps_cross_domain_with_another_usable_category():
+    # 自然已修滿：跨領域(社會、自然) 仍可抵社會，保留
+    assert satisfies(CROSS, ConditionResult(must_not={"lmt_kind": ["自然通識"]}))
+    assert not satisfies(CROSS, ConditionResult(must_not={"lmt_kind": ["自然通識", "社會通識"]}))
+    assert not satisfies(SOCIAL, ConditionResult(must_not={"lmt_kind": ["社會通識"]}))
+
+
+def test_ge_non_ge_course_unaffected():
+    plain = {"kind": 2, "name": "會計學", "lmt_kind": "", "sessions": []}
+    assert not satisfies(plain, ConditionResult(must={"lmt_kind": ["社會通識"]}))
+    assert satisfies(plain, ConditionResult(must_not={"lmt_kind": ["社會通識"]}))
