@@ -23,7 +23,7 @@ from src.parsers.base import ConditionResult
 from src.retrievers.sparse import BM25, tokenize_all
 from src.v4.access import Access, StudentIdentity, judge
 from src.v4.assessment import AssessmentProfile, profile_from, verdict
-from src.v4.catalog import CatalogCourse
+from src.v4.catalog import CatalogCourse, offering_teachers, teacher_match
 from src.v4.eligibility import Flag, check as check_elig
 from src.v4.offering import Offering
 from src.v4.planner import Plan
@@ -31,7 +31,10 @@ from src.v4.profile import StudentProfile
 
 # least reliable first: unit strings are messy, kind/lmt_kind next; time and language
 # are the conditions students notice when violated, so they are dropped last
-RELAX_ORDER = ["unit", "kind", "lmt_kind", "point", "hour_range", "weekday", "course_lang"]
+# credits go before the GE category: 中文通識 2 學分 with only 3-credit 中文通識 courses must keep
+# 中文通識 and give up the credit count, not the other way round (2026/11/30, r136 / r224)
+RELAX_ORDER = ["unit", "kind", "point", "lmt_kind", "hour_range", "weekday", "course_lang"]
+
 
 
 def doc_text(c: CatalogCourse) -> str:
@@ -120,6 +123,7 @@ class V4Search:
                        else profile_from([lbl for lbl, _ in c.grading.get("items", [])], c.course.evaluation)
                        for c in catalog]
         self.timing: dict[str, float] = {}
+        self.last_notice = ""   # what the last search could not honour, for the student (r193)
         self.q_owner = np.zeros(0, dtype=int)
         if hype:
             pos = {cid: i for i, cid in enumerate(self.ids)}
@@ -173,8 +177,24 @@ class V4Search:
             relaxed.append(dim)
 
     def _teacher_mask(self, name: str) -> np.ndarray | None:
-        m = np.array([name in c.course.teacher for c in self.cat])
+        m = np.array([teacher_match(name, c.course.teacher) for c in self.cat])
         return m if m.any() else None
+
+    def _named_teachers(self, plan: Plan) -> tuple[str, str]:
+        """(teachers to filter by, notice for the student). With a named course too, a named
+        teacher who does not teach it this term leaves the filter: 統計學黃琴唐跟徐漢陽選誰 returned
+        their 法制史 and 土耳其文史專題 (r193, 2026/11/30). The check ignores conditions, since a
+        condition does not make the teacher stop teaching the course."""
+        if not plan.named_course:
+            return plan.named_teacher or "", ""
+        forms = self._named_forms(plan.named_course)
+        num = _numbering(plan.named_course)
+        offered = [c.course.teacher for i, c in enumerate(self.cat) if self._is_named(i, forms, num)]
+        if not offered:   # a course the catalog lacks: keep the teacher lookup as before
+            return plan.named_teacher or "", ""
+        have, missing = offering_teachers(plan.named_teacher or "", offered)
+        notice = f"{'、'.join(missing)} 這學期沒開{plan.named_course}" if missing else ""
+        return "、".join(have), notice
 
     # ── scoring ──────────────────────────────────────────────────────────────
     def _pref_score(self, cid: str, prefs: list[dict]) -> float:
@@ -207,8 +227,10 @@ class V4Search:
             mask &= np.array([not access[self.off_of[cid].key].excluded if cid in self.off_of else True
                               for cid in self.ids])
         self.timing["access"] = time.time() - ta
+        self.last_notice = ""
         if cfg.use_named and plan.named_teacher:
-            tm = self._teacher_mask(plan.named_teacher)
+            teachers, self.last_notice = self._named_teachers(plan)
+            tm = self._teacher_mask(teachers) if teachers else None
             if tm is not None:
                 mask &= tm
         elig: dict[int, list[Flag]] = {}
@@ -292,6 +314,8 @@ class V4Search:
             flags = list(elig.get(i, []))
             if i in unknown_assess:
                 flags.append(Flag("info", "assessment_unknown", "大綱未註明評分方式，無法確認是否符合"))
+            if self.last_notice:
+                flags.append(Flag("info", "named_teacher_missing", self.last_notice))
             bonus = cfg.soft_weight if soft is not None and satisfies(self.cat[i].meta, soft) else 0.0
             hits.append(Hit(cid, scores[i] + cfg.pref_weight * p + bonus, matched, relaxed, flags, p))
         # Courses meeting every condition the student gave rank first. They differ from the
@@ -318,11 +342,12 @@ class V4Search:
         unfiltered = self.search(plan, raw_query, k, replace(base, use_conditions=False), profile, current, identity)
         forms = self._named_forms(plan.named_course) if plan.named_course else []
         num = _numbering(plan.named_course) if forms else None
+        teachers, _ = self._named_teachers(plan) if plan.named_teacher else ("", "")
 
         def is_target(cid: str) -> bool:
             i = self.pos[cid]
             return ((not forms or self._is_named(i, forms, num))
-                    and (not plan.named_teacher or plan.named_teacher in self.cat[i].course.teacher))
+                    and (not teachers or teacher_match(teachers, self.cat[i].course.teacher)))
 
         hits = fuse_named(unfiltered, filtered, is_target, k)
         self.timing = first | {"named_second": self.timing["total"], "total": time.time() - t0}

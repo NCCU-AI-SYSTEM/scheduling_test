@@ -3,7 +3,8 @@
 Sources, in priority order:
   reviews    LLM-extracted from past student evaluations (scripts/v4/extract_aspects.py)
   syllabus   group_work from the teaching-approach group share and graded group items;
-             attendance from the participation weight in the grading breakdown
+             attendance from the participation weight in the grading breakdown;
+             interaction from the discussion + group-activity share (teacher-reported, a hint)
   enrollment popularity from the 114-2 fill ratio (count / limit)
 """
 
@@ -25,6 +26,9 @@ def syllabus_aspects(c: CatalogCourse) -> dict[str, int]:
         g = c.teaching.get("group", 0)
         group_items = c.grading["by_cat"].get("group", 0) if c.grading["reliable"] else 0
         out["group_work"] = _bucket(max(g, group_items), [1, 15, 25, 40])
+        # 114-2 shares (2,653 syllabi): 20th / 40th / 60th / 80th percentile 20 / 40 / 50 / 60 %.
+        # 100 % lecture (49 courses) scores 1, the 純講授 end (2026/11/30)
+        out["interaction"] = _bucket(c.teaching.get("discussion", 0) + g, [20, 40, 50, 60])
     if c.grading["reliable"]:
         out["attendance"] = _bucket(c.grading["by_cat"].get("participation", 0), [1, 10, 20, 30])
     if c.enrollment:

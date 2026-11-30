@@ -31,6 +31,12 @@ _WORD_CODE = re.compile(rf"(?:早上|中午|下午|晚上)\s?({_CODE}){_NOT_CRED
 _LETTERS = re.compile(r"(?<![A-Za-z])([A-H]{2,})(?![A-Za-z])")
 _NODE = re.compile(rf"({_CODE})\s?節")
 _POINT = re.compile(r"(?<![\d.])([1-3一二三])\s*學分")
+# 還差 2 學分 / 缺 3 學分 / 湊到 18 學分 is how many credits the student still needs, met by a 2 + 2 or
+# a single 3-credit course alike; the recommender builds combinations, search must not filter (user, 2026/11/29)
+_CREDIT_GAP = re.compile(r"差|缺|剩|補|湊")
+# a clause that is only a day plus 沒課 (週五沒課、loading 輕…) is the student's free day, so it asks for
+# that day (user, 2026/11/30, r218); 哪門星期二沒課 / 星期四沒課的課 describe the course and stay negative
+_FREE_DAY = re.compile(rf"\s*我?\s*{_DAY_WORD.pattern}\s*(?:都|整天)?\s*沒課\s*")
 _ZH = re.compile(r"中文(班|授課|上課|的(?!通識))")
 _EN = re.compile(r"英文授課|英語授課|全英|EMI")
 
@@ -84,7 +90,8 @@ def _clause_slots(text: str) -> tuple[dict, dict]:
     """(must, must_not) for weekday, hour range and language in one clause."""
     ments = _mentions(text)
     negated: set[int] = set()
-    for c in _CUE.finditer(text):
+    cues = [] if _FREE_DAY.fullmatch(text) else _CUE.finditer(text)
+    for c in cues:
         after = [i for i, (s, _, _) in enumerate(ments) if 0 <= s - c.end() <= _GAP]
         before = [i for i, (_, e, _) in enumerate(ments) if 0 <= c.start() - e <= _GAP]
         if after:
@@ -110,6 +117,12 @@ def _union(dst: dict, src: dict) -> None:
             dst[dim] = v
 
 
+def _clause_before(q: str, pos: int) -> str:
+    """The part of the clause holding position pos that comes before it."""
+    starts = [m.end() for m in _CLAUSE.finditer(q, 0, pos)]
+    return q[(starts[-1] if starts else 0):pos]
+
+
 def extract(query: str) -> ConditionResult:
     q = query or ""
     must: dict = {}
@@ -121,7 +134,8 @@ def extract(query: str) -> ConditionResult:
     if _ZH.search(q):   # 不想修英文授課，有中文班的… asks for Chinese, not for "no English"
         must["course_lang"] = ["中文"]
         must_not.pop("course_lang", None)
-    pts = {int("一二三".index(m.group(1)) + 1) if m.group(1) in "一二三" else int(m.group(1)) for m in _POINT.finditer(q)}
+    pts = {int("一二三".index(m.group(1)) + 1) if m.group(1) in "一二三" else int(m.group(1))
+           for m in _POINT.finditer(q) if not _CREDIT_GAP.search(_clause_before(q, m.start()))}
     if len(pts) == 1:
         must["point"] = float(pts.pop())
     lmt = [f"{k}通識" for k in LMT if f"{k}通識" in q]

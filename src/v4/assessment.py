@@ -64,13 +64,40 @@ _QUERY_ITEMS = [  # longest first; 上台報告 must win over 報告
     ("作業", r"作業|功課"),
     ("專題實作", r"專題|實作"),
 ]
-_TRIGGER = re.compile(r"(不要|不用|不需要|不必|沒有|免|避開|不想|別|無)|(要有|需要有|想要有|包含|有)")
+# groups: 1 negation, 2 exclusive (只), 3 positive. 不 alone counts only before an exam word
+# (不考試), not before 考慮 / 考量 (2026/11/30)
+_TRIGGER = re.compile(r"(不要|不用|不需要|不必|沒有|免|避開|不想|別|無|不(?=考(?![慮量究古])))"
+                      r"|(只有|只要|只交|只)|(要有|需要有|想要有|包含|有)")
 _STOP = re.compile(r"[，,。；;！!？?的課]|也|但")
+_NEG_AHEAD = re.compile(r"不|沒|免|別|無")   # 只交報告不考試: the 只 clause ends where the negation starts
 _QUANT = re.compile(r"太多|很多|多|少|一點")
+# what 只考試 rules out: graded written / oral / project work. 作業 is left alone because
+# almost every course has some, and students saying 只考試 rarely mean no homework.
+_GRADED_WORK = ("書面報告", "口頭報告", "專題實作")
+
+
+def _window_items(window: str) -> list[str]:
+    """Items named in a clause, in order; ALL_EXAMS is kept unexpanded."""
+    found, rest = [], window
+    for item, pat in _QUERY_ITEMS:
+        for hit in re.finditer(pat, rest, re.I):
+            found.append((hit.start(), item))
+        rest = re.sub(pat, lambda x: " " * len(x.group()), rest, flags=re.I)
+    return [it for _, it in sorted(found) if it != "SKIP"]
+
+
+def _exclusive(items: list[str]) -> tuple[list[str], list[str]]:
+    """只 + items -> (must, must_not). 只有期末考 rules out the other exams; 只交報告 rules out
+    every exam; 只考試 means some exam is the whole grade, so graded work is ruled out instead."""
+    named = [i for i in items if i != "ALL_EXAMS"]
+    if "ALL_EXAMS" in items and not set(named) & EXAM_ITEMS:
+        return named, list(_GRADED_WORK)
+    return named, sorted(EXAM_ITEMS - set(named))
 
 
 def parse_query(query: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    """不要期中考 -> ((), ('期中考',)); 要有期中期末考 -> (('期中考','期末考'), ()).
+    """不要期中考 -> ((), ('期中考',)); 要有期中期末考 -> (('期中考','期末考'), ());
+    只有期末考 -> (('期末考',), ('小考', '期中考')).
     Amount words (作業不要太多, 少一點報告) are workload preferences, not conditions."""
     # 有 inside these words is not 要有: 跟資料分析有關 must not read as 要有 (2026/11/02)
     q = re.sub(r"有沒有|有無|有些|有點|有趣|有用|有關|有興趣|有名|具有|擁有|所有|沒有很", "  ", query or "")
@@ -79,15 +106,20 @@ def parse_query(query: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
     for m in _TRIGGER.finditer(q):
         stop = _STOP.search(q, m.end())
         window = q[m.end():stop.start() if stop else len(q)][:12]
+        if m.group(2) and (neg := _NEG_AHEAD.search(window)):
+            window = window[:neg.start()]
         if _QUANT.search(window):
             continue
-        found, rest = [], window
-        for item, pat in _QUERY_ITEMS:
-            for hit in re.finditer(pat, rest, re.I):
-                found.append((hit.start(), item))
-            rest = re.sub(pat, lambda x: " " * len(x.group()), rest, flags=re.I)
-        items = [it for _, it in sorted(found) if it != "SKIP"]
-        items = [x for it in items for x in (sorted(EXAM_ITEMS) if it == "ALL_EXAMS" else [it])]
+        raw = _window_items(window)
+        if m.group(2):
+            if raw:
+                yes, no = _exclusive(raw)
+                must.extend(yes)
+                must_not.extend(no)
+            continue
+        if m.group(3) and re.search(r"或|還是", window):
+            continue   # 要有討論或實作 is an OR; must is an AND over items, so it would drop discussion-only courses
+        items = [x for it in raw for x in (sorted(EXAM_ITEMS) if it == "ALL_EXAMS" else [it])]
         (must_not if m.group(1) else must).extend(items)
     return tuple(dict.fromkeys(must)), tuple(dict.fromkeys(i for i in must_not if i not in must))
 

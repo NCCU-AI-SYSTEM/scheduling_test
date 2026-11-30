@@ -146,22 +146,63 @@ def load_catalog(year: str = "114", semester: str = "2", with_reviews: bool = Tr
     return out if include_cancelled else [x for x in out if not x.cancelled]
 
 
+def _teacher_list(field: str | None) -> list[str]:
+    return list(dict.fromkeys(t.strip() for t in re.split(r"[、,，/]", field or "") if t.strip()))
+
+
+def teacher_names(field: str | None) -> set[str]:
+    """李嘉綺、林昱錡 -> {李嘉綺, 林昱錡}: co-taught courses list every teacher in one field."""
+    return set(_teacher_list(field))
+
+
+def offering_teachers(named: str, teachers_of_course: list[str]) -> tuple[list[str], list[str]]:
+    """(named teachers who teach the named course, those who do not), in the order the student
+    named them. teachers_of_course holds the teacher field of every offering of that course.
+    統計學黃琴唐跟徐漢陽選誰 names two teachers who teach no 統計學 (r193, 2026/11/30)."""
+    names = _teacher_list(named)
+    have = [n for n in names if any(n in (t or "") for t in teachers_of_course)]
+    return have, [n for n in names if n not in have]
+
+
+def teacher_match(named: str, course_teacher: str) -> bool:
+    """黃琴唐、徐漢陽 names two teachers; a course matches when any of them appears in its teacher
+    field. Substring, as before 2026/11/30, so one name still matches a co-taught course."""
+    return any(n in (course_teacher or "") for n in teacher_names(named))
+
+
 def _attach_history(con: sqlite3.Connection, cat: list[CatalogCourse], ys: str) -> None:
+    """Past reviews of the same teacher for the same course.
+
+    A past offering is a candidate when it has the same subNum or the same course name;
+    a review is kept only when RATE.teacherId names one of this course's teachers. Before
+    2026/11/30 a subNum match took every teacher's reviews: 31,193 of the 75,318 reviews
+    reached through subNum were about another teacher (741 course-teacher pairs in 114-2).
+    TEACHER misses 289 of the teacher ids in RATE (46,162 reviews); for those the offering's
+    own teacher field decides, so a same-teacher review is never dropped for lack of a name."""
     by_sub: dict[str, set[str]] = defaultdict(set)
-    by_fam: dict[tuple[str, str], set[str]] = defaultdict(set)
+    by_name: dict[str, set[str]] = defaultdict(set)
+    taught: dict[str, set[str]] = {}
     for cid, sub, name, teacher in con.execute(
             "SELECT DISTINCT substr(id,1,13), subNum, name, teacher FROM COURSE WHERE y||s <> ?", (ys,)):
         by_sub[sub].add(cid)
-        by_fam[(_norm_name(name), teacher)].add(cid)
-    rate: dict[str, list[str]] = defaultdict(list)
-    for cid, text in con.execute("SELECT courseId, content FROM RATE"):
+        by_name[_norm_name(name)].add(cid)
+        taught.setdefault(cid, set()).update(teacher_names(teacher))
+    names = {str(tid): (n or "").strip() for tid, n in con.execute("SELECT id, name FROM TEACHER")}
+    rate: dict[str, list[tuple[str, str]]] = defaultdict(list)
+    for cid, tid, text in con.execute("SELECT courseId, teacherId, content FROM RATE"):
         t = (text or "").strip()
         if len(t) > 4 and t != "無":
-            rate[cid[:13]].append(t)
+            rate[cid[:13]].append((names.get(str(tid), ""), t))
+
+    def same_teacher(pid: str, who: str, mine: set[str]) -> bool:
+        return who in mine if who else bool(taught.get(pid, set()) & mine)
+
     for x in cat:
-        past = by_sub.get(x.course.sub_num, set()) | by_fam.get(x.family, set())
-        x.past_ids = sorted(past)
-        x.reviews = [t for p in x.past_ids for t in rate.get(p, [])]
+        mine = teacher_names(x.course.teacher)
+        past = by_sub.get(x.course.sub_num, set()) | by_name.get(x.family[0], set())
+        kept = [(p, t) for p in sorted(past) for who, t in rate.get(p, []) if same_teacher(p, who, mine)]
+        x.past_ids = sorted({p for p, _ in kept})   # ordered by term, so the latest reviews come last
+        x.reviews = [t for _, t in kept]
 
 
 def _attach_enrollment(con: sqlite3.Connection, cat: list[CatalogCourse], ys: str) -> None:

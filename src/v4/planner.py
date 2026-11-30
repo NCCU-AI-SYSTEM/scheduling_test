@@ -21,7 +21,7 @@ PLAN_PROMPT = """你是政大選課助理的查詢規劃器。把學生的一句
   course_lang：授課語言，例如 ["英文"]。想「學」某語言（想學日文）是主題，不是授課語言。
   weekday：1=週一 … 7=週日。 hour_range：早上 [8,12]、中午 [12,13]、下午 [13,18]、晚上 [18,24]、早八 [8,9]。
   point：學分。 kind：["必修"]、["選修"]、["群修"]、["通識"]、["體育"]。 lmt_kind：通識類別如 ["社會通識"]。 unit：系所簡稱如 ["資科"]。
-- prefs：軟性偏好，每項 {"aspect": ..., "want": "low" 或 "high"}。aspect 只能是 workload（作業報告考試負擔，涼＝low）、grading（給分，甜＝high）、difficulty（難度，硬＝high）、attendance（點名）、group_work（分組報告）、teaching（老師教學評價）、usefulness（實用）、popularity（熱門、好不好選）。
+- prefs：軟性偏好，每項 {"aspect": ..., "want": "low" 或 "high"}。aspect 只能是 workload（作業報告考試負擔，涼＝low）、grading（給分，甜＝high）、difficulty（難度，硬＝high）、attendance（點名）、group_work（分組報告）、teaching（老師教學評價）、usefulness（實用）、popularity（熱門、好不好選）、interaction（課堂討論、互動多＝high；純講授＝low）。
 - intents：可多選 search、lookup、review、eligibility、enroll_chance、compare、out_of_scope。
 
 範例
@@ -40,7 +40,8 @@ PLAN_SCHEMA = {"type": "object", "properties": {
     "intents": {"type": "array", "items": {"type": "string"}}},
     "required": ["need", "named_course", "named_teacher", "must", "must_not", "prefs", "intents"]}
 
-ASPECTS = {"workload", "grading", "difficulty", "attendance", "group_work", "teaching", "usefulness", "popularity"}
+ASPECTS = {"workload", "grading", "difficulty", "attendance", "group_work", "teaching", "usefulness", "popularity",
+           "interaction"}
 
 
 def _assessment(clauses) -> tuple[str, ...]:

@@ -34,6 +34,8 @@ EXAMPLES = [
      '{"need": "", "named_course": "國際關係導論", "named_teacher": null, "unit": ["政治"], "prefs": [{"aspect": "difficulty", "want": "low"}], "intents": ["lookup", "review"]}'),
     ("想修行銷但不想分組報告",
      '{"need": "行銷", "named_course": null, "named_teacher": null, "unit": [], "prefs": [{"aspect": "group_work", "want": "low"}], "intents": ["search"]}'),
+    ("想找上課會討論、不是老師一直講的哲學課",
+     '{"need": "哲學", "named_course": null, "named_teacher": null, "unit": [], "prefs": [{"aspect": "interaction", "want": "high"}], "intents": ["search"]}'),
     ("哪些通識很熱門、一階很難選上",
      '{"need": "", "named_course": null, "named_teacher": null, "unit": [], "prefs": [{"aspect": "popularity", "want": "high"}], "intents": ["search", "enroll_chance"]}'),
     ("這門要怎麼加簽，老師會回信嗎",
@@ -44,7 +46,7 @@ OPEN_PROMPT = """你是政大選課助理的查詢規劃器。把學生的一句
 - need：想學的主題或內容，去掉時間、語言、學分、系所、課別、評價詞、老師名、課名；沒有就空字串。
 - named_course：明確提到的課名，沒有就 null。 named_teacher：明確提到的老師姓名，沒有就 null。
 - unit：學生要找某個系開的課時，填系所簡稱如 ["法律"]；學生在說自己是外院、外系、非本系、某系的人時不算，填 []。
-- prefs：偏好 {"aspect", "want": "low"|"high"}，aspect 限 workload（涼＝low）、grading（甜＝high）、difficulty、attendance（點名）、group_work（分組）、teaching、usefulness、popularity（熱門）。
+- prefs：偏好 {"aspect", "want": "low"|"high"}，aspect 限 workload（涼＝low）、grading（甜＝high）、difficulty、attendance（點名）、group_work（分組）、teaching、usefulness、popularity（熱門）、interaction（討論互動多＝high，純講授＝low）。
 - intents：search、lookup、review、eligibility、enroll_chance、compare、out_of_scope，可多選。
 
 範例
