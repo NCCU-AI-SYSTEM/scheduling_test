@@ -109,3 +109,46 @@ def test_kao_whitelist_no_exam():
 def test_kao_whitelist_exam():
     for q, want in EXAM_CASES.items():
         assert parse_query(q) == want, q
+
+
+# ── F2 (2026/12/04): preferences need evidence; a need that is a full course name ───────────────
+
+def _p(*aspects):
+    return [{"aspect": a, "want": "low"} for a in aspects]
+
+
+def test_prefs_without_evidence_are_dropped():
+    from src.v4.planner import grounded_prefs
+    for aspect, q in [("workload", "不要早八，有沒有下午的體育課"), ("teaching", "不想修英文授課的，有中文班的國際金融嗎"),
+                      ("group_work", "商事法要上台報告幾次"), ("grading", "有沒有跟音樂欣賞有關，期末不用考試的"),
+                      ("interaction", "週三下午的英文授課通識"), ("grading", "想修電影相關的課，看片寫心得那種")]:
+        assert grounded_prefs(_p(aspect), q) == [], (aspect, q)
+
+
+def test_prefs_with_evidence_are_kept():
+    from src.v4.planner import grounded_prefs
+    for aspect, q in [("workload", "求水課，這學期真的太累"), ("grading", "蔡莫妮很電嗎"), ("difficulty", "個經哪個老師比較不硬"),
+                      ("attendance", "陳信木嚴禁遲到嗎"), ("group_work", "有沒有不用分組報告的通識"),
+                      ("teaching", "邱淑怡是板書派還是 PPT 派"), ("usefulness", "對找實習有幫助的課有哪些"),
+                      ("popularity", "想避開大家都在搶的熱門課"), ("interaction", "想練英文口說，有沒有討論很多的全英課")]:
+        assert grounded_prefs(_p(aspect), q) == _p(aspect), (aspect, q)
+
+
+def test_need_that_is_a_course_name_becomes_named_course():
+    p = _search(BASE)._named_from_need(PLAN)
+    assert p.named_course == "統計學" and p.need == "統計學"   # need kept, so the reranker still runs
+
+
+def test_need_stays_a_topic_without_a_teacher_or_a_full_name():
+    s = _search(BASE)
+    topic = Plan(need="統計學", cond=ConditionResult())
+    assert s._named_from_need(topic) is topic
+    part = Plan(need="統計", named_teacher="黃琴唐", cond=ConditionResult())
+    assert s._named_from_need(part).named_course is None
+
+
+def test_cached_plans_get_the_evidence_check():
+    from scripts.v4.run_e2e import with_query_prefs
+    cached = {"q1": Plan(need="", prefs=_p("workload"))}
+    out = with_query_prefs(cached, [{"qid": "q1", "query": "不要早八的體育課"}])
+    assert out["q1"].prefs == [] and cached["q1"].prefs == _p("workload")

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from src.llm.ollama_http import ChatResult, chat, parse_json_object
 from src.parsers.base import ConditionResult
-from src.v4.planner import ASPECTS, Plan, explicit_prefs, with_assessment
+from src.v4.planner import ASPECTS, Plan, grounded_prefs, with_assessment
 from src.v5.slots import clean_units, extract
 
 # examples written for this prompt, none taken from the R-set, T1 or T2. They also lengthen the fixed
@@ -80,7 +80,7 @@ def to_plan(d: dict | None, query: str, units: set[str], seconds: float) -> Plan
     unit = clean_units([str(u) for u in d.get("unit") or [] if str(u).strip()], query, units)
     if unit:
         must["unit"] = unit
-    prefs = explicit_prefs([p for p in d.get("prefs") or [] if isinstance(p, dict) and p.get("aspect") in ASPECTS
+    prefs = grounded_prefs([p for p in d.get("prefs") or [] if isinstance(p, dict) and p.get("aspect") in ASPECTS
                             and p.get("want") in ("low", "high")], query)
     p = Plan(need=(d.get("need") or "").strip(), named_course=d.get("named_course") or None,
              named_teacher=d.get("named_teacher") or None,

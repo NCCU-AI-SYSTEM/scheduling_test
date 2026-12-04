@@ -139,6 +139,7 @@ def test_interaction_pref_needs_the_words():
     """The rule after the LLM: 週三下午的英文授課通識 drops interaction low, a sentence about discussion keeps it."""
     d = {"need": "", "unit": [], "prefs": [{"aspect": "interaction", "want": "low"},
                                            {"aspect": "group_work", "want": "low"}], "intents": ["search"]}
-    assert to_plan(d, "週三下午的英文授課通識", set(), 0.1).prefs == [{"aspect": "group_work", "want": "low"}]
+    # since 2026/12/04 every aspect needs evidence, so group_work goes too: the sentence says nothing of 分組
+    assert to_plan(d, "週三下午的英文授課通識", set(), 0.1).prefs == []
     for q in ("想找上課會討論的哲學課", "不要純講授的課", "不要老師一直講的"):
         assert {"aspect": "interaction", "want": "low"} in to_plan(d, q, set(), 0.1).prefs, q

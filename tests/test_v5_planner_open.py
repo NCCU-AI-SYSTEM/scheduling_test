@@ -6,7 +6,7 @@ UNITS = {"法律三", "會計二"}
 def test_rules_supply_conditions_and_units_are_cleaned():
     d = {"need": "民法入門", "named_course": None, "named_teacher": None, "unit": ["法律", "外院"],
          "prefs": [{"aspect": "workload", "want": "low"}, {"aspect": "sweet", "want": "high"}], "intents": ["search"]}
-    p = to_plan(d, "外院想修法律系開的民法入門，週三下午，不要早八", UNITS, 0.2)
+    p = to_plan(d, "外院想修法律系開的民法入門，週三下午，不要早八，涼一點", UNITS, 0.2)   # 涼: workload evidence
     assert p.cond.must == {"weekday": [3], "hour_range": [13, 18], "unit": ["法律"]}
     assert p.cond.must_not == {"hour_range": [8, 9]}
     assert p.prefs == [{"aspect": "workload", "want": "low"}] and p.ok

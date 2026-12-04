@@ -28,7 +28,7 @@ import math
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
@@ -37,7 +37,7 @@ from tqdm import tqdm
 from src.eval.conditions import satisfies
 from src.parsers.base import ConditionResult
 from src.v4.catalog import load_catalog, offering_teachers, teacher_match
-from src.v4.planner import Plan, plan, with_assessment
+from src.v4.planner import Plan, grounded_prefs, plan, with_assessment
 
 ROOT = Path(__file__).resolve().parents[2]
 EVAL = ROOT / "data" / "v4" / "rset"
@@ -100,6 +100,14 @@ def with_query_assessment(plans: dict[str, Plan], rows: list[dict]) -> dict[str,
     assessment filter (found 2026/11/30)."""
     query = {r["qid"]: r["query"] for r in rows}
     return {qid: with_assessment(p, query[qid]) if qid in query else p for qid, p in plans.items()}
+
+
+def with_query_prefs(plans: dict[str, Plan], rows: list[dict]) -> dict[str, Plan]:
+    """Cached plans keep whatever preferences the planner gave when the cache was made; apply the
+    evidence check plan() and to_plan() apply now (2026/12/04)."""
+    query = {r["qid"]: r["query"] for r in rows}
+    return {qid: replace(p, prefs=grounded_prefs(p.prefs, query[qid])) if qid in query else p
+            for qid, p in plans.items()}
 
 
 # ── run ──────────────────────────────────────────────────────────────────────
@@ -171,7 +179,7 @@ def stage_run(a) -> None:
                  soft_weight=a.soft_weight, named_dual=a.named_dual, rerank_k=a.rerank_k,
                  listwise_model=a.listwise, listwise_n=a.listwise_n, listwise_gate=a.listwise_gate)
     plans = ({r["qid"]: ref_plan(r) for r in rows} if a.planner == "reference"
-             else with_query_assessment(load_plans(a.planner), rows))
+             else with_query_prefs(with_query_assessment(load_plans(a.planner), rows), rows))
     if a.raw_query:  # baseline: no planning at all, the sentence goes straight to retrieval
         plans = {r["qid"]: Plan(need=r["query"]) for r in rows}
     if a.text_raw:  # ablation: keep the plan's conditions, but retrieve with the full sentence
