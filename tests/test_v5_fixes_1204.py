@@ -152,3 +152,23 @@ def test_cached_plans_get_the_evidence_check():
     cached = {"q1": Plan(need="", prefs=_p("workload"))}
     out = with_query_prefs(cached, [{"qid": "q1", "query": "不要早八的體育課"}])
     assert out["q1"].prefs == [] and cached["q1"].prefs == _p("workload")
+
+
+# 2026/12/04 G3 (r039): 期中 / 期末 right before a negative trigger names the exam.
+TERM_CASES = {
+    "期末不用考試的": ((), ("期末考",)),
+    "期中不想考": ((), ("期中考",)),
+    "期中不考": ((), ("期中考",)),
+    "期末沒有考試的課": ((), ("期末考",)),
+    "期末都不用考試": ((), ("期末考",)),
+    "期中期末都不考": ((), ("期中考", "期末考")),
+    "不想考試": ((), ALL),
+    "期末要有報告": (("書面報告",), ()),
+    "期末不用交報告": ((), ("書面報告",)),
+    "期末，不想考試": ((), ALL),
+}
+
+
+def test_term_before_negative_trigger():
+    for q, want in TERM_CASES.items():
+        assert parse_query(q) == want, q
