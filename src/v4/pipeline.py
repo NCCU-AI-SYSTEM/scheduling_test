@@ -193,16 +193,19 @@ class V4Search:
         """(teachers to filter by, notice for the student). With a named course too, a named
         teacher who does not teach it this term leaves the filter: 統計學黃琴唐跟徐漢陽選誰 returned
         their 法制史 and 土耳其文史專題 (r193, 2026/11/30). The check ignores conditions, since a
-        condition does not make the teacher stop teaching the course."""
-        if not plan.named_course:
+        condition does not make the teacher stop teaching the course. When the planner leaves
+        named_course empty and puts the course in need, need is checked instead (r193 again,
+        2026/12/04: need=統計學, named_course empty, two teachers)."""
+        course = plan.named_course or plan.need
+        if not course:
             return plan.named_teacher or "", ""
-        forms = self._named_forms(plan.named_course)
-        num = _numbering(plan.named_course)
+        forms = self._named_forms(course)
+        num = _numbering(course)
         offered = [c.course.teacher for i, c in enumerate(self.cat) if self._is_named(i, forms, num)]
-        if not offered:   # a course the catalog lacks: keep the teacher lookup as before
+        if not offered:   # a course the catalog lacks, or a need that is no course name: as before
             return plan.named_teacher or "", ""
         have, missing = offering_teachers(plan.named_teacher or "", offered)
-        notice = f"{'、'.join(missing)} 這學期沒開{plan.named_course}" if missing else ""
+        notice = f"{'、'.join(missing)} 這學期沒開{course}" if missing else ""
         return "、".join(have), notice
 
     # ── scoring ──────────────────────────────────────────────────────────────
