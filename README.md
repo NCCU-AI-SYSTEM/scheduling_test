@@ -10,6 +10,7 @@
 | 怎麼移植到後端 | `docs/v4/PORTING.md` |
 | 每學期資料怎麼產生、為什麼用 PostgreSQL | `docs/v4/PG_MIGRATION.md`、`docs/v4/PIPELINE.md` |
 | 每個決定當時的理由 | `docs/v4/LAB_NOTEBOOK.md` |
+| 上線系統的實驗與驗收報告 | [`docs/experiments/README.md`](docs/experiments/README.md) |
 
 ## 目錄
 
