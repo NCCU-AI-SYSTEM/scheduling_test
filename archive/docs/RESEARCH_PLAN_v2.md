@@ -1,7 +1,6 @@
 # 課程檢索研究計畫 v2（重新定義目標）
 
-更新：2026-10-05　實驗機：hopelab（RTX 5080 16GB、60GB RAM、Ollama）
-工作目錄：`hopelab:~/workspace/code/nccu-course/scheduling_test`
+更新：2026-10-05　實驗機：RTX 5080 16GB、60GB RAM、Ollama
 
 ---
 
@@ -134,7 +133,7 @@ scheduling_test（本 repo）＝ 檢索研究，結果要回饋給 retrieve_tool
 
 | Phase | 內容 | 預期 | 成功標準 | 狀態 |
 |---|---|---|---|---|
-| P0 | hopelab 環境；重現 E7 | R@10 ≈ 0.768 | ±0.5pp 內 | 進行中 |
+| P0 | <實驗機> 環境；重現 E7 | R@10 ≈ 0.768 | ±0.5pp 內 | 進行中 |
 | P1 | 建 eval v3（T/M/C）+ judge 信度 | — | κ ≥ 0.6；gold 被評 ≥2 的比例 > 85% | 進行中 |
 | P2 | 基準重評：BM25、Dense、E7、**prod replica**（bge-base-zh 逐欄 chunk + RRF） | E7 的 Success@10 > prod | 給出 prod 與 E7 的差距 | 待做 |
 | P3 | I2 + I3：條件優先（oracle / LLM parser / regex）× hard / soft | M 子集 Precision@10（條件）：0.4 → 0.9 以上；Success@10 +15pp | soft ≥ hard 且 T 子集不退步 | 待做 |

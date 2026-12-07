@@ -3,7 +3,7 @@
 # helped (+0.079), but on the R-set listwise hurt preferences (-0.167) and named lookups.
 #   T2: dense + reranker, dense + reranker + listwise
 #   R-set: listwise only without preferences or names (gate); dense without BM25
-#   cd ~/workspace/code/nccu-course/v5 && nohup bash scripts/v5/phase3b.sh > logs/phase3b.out 2>&1 &
+#   (from the repo root) nohup bash scripts/v5/phase3b.sh > logs/phase3b.out 2>&1 &
 cd "$(dirname "$0")/../.." || exit 1
 LOG=logs/phase3b.log
 PY=.venv/bin/python

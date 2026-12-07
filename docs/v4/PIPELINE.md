@@ -109,7 +109,7 @@ python -m scripts.v4.prepare_semester --semester 115-1 --src data/1151.db --llm 
 ## 三、試跑
 
 ```bash
-# 結構化資料（hopelab，有 1142.db）
+# 結構化資料（<實驗機>，有 1142.db）
 python -m scripts.v4.build_structured
 python -m scripts.v4.build_runtime --encoder e5-large-instruct --aspects data/v4/aspects/gemma4_12b.jsonl
 python -m scripts.v4.verify_structured

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Orchestration script: launch remaining reranker experiments on home_wsl,
+"""Orchestration script: launch remaining reranker experiments on the WSL host,
 then sync results and update PROGRESS.md.
 
 Experiments are launched via nohup (non-blocking) then polled every 2 min.
@@ -8,6 +8,7 @@ Experiments are launched via nohup (non-blocking) then polled every 2 min.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -17,8 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 LOG = ROOT / "data" / "processed" / "orchestrate.log"
-WSL_HOST = "home_wsl"
-MAC_HOST = "home_mac"
+WSL_HOST = os.environ["WSL_HOST"]  # ssh host aliases
+MAC_HOST = os.environ["MAC_HOST"]
 WSL_DIR = "~/scheduling_test"
 MAC_DIR = "~/Documents/code/NCCU-AI-SYSTEM/scheduling_test"
 
@@ -55,7 +56,7 @@ def wsl_process_running(tag: str) -> bool:
 
 
 def launch_wsl_nohup(tag: str, extra_args: str) -> None:
-    """Launch experiment on home_wsl via nohup (non-blocking)."""
+    """Launch experiment on the WSL host via nohup (non-blocking)."""
     cmd = (
         f"export PATH=$HOME/.local/bin:$PATH && "
         f"cd {WSL_DIR} && "
@@ -65,7 +66,7 @@ def launch_wsl_nohup(tag: str, extra_args: str) -> None:
     )
     rc, out = ssh(WSL_HOST, cmd, timeout=20)
     if rc == 0:
-        log(f"  Launched {tag} on home_wsl")
+        log(f"  Launched {tag} on {WSL_HOST}")
     else:
         log(f"  FAIL launching {tag}: {out[:100]}")
 
@@ -104,7 +105,7 @@ def try_sync_from_mac() -> bool:
             f"{MAC_HOST}:{MAC_DIR}/results/tables/",
             str(ROOT / "results" / "tables") + "/",
         ], capture_output=True)
-        log("Synced rerank_dense_k50 from home_mac")
+        log(f"Synced rerank_dense_k50 from {MAC_HOST}")
         return True
     return False
 
@@ -198,7 +199,7 @@ def main() -> None:
         sync_results_from_wsl()
         update_progress_md()
 
-    # Final sync from home_mac
+    # Final sync from the Mac host
     for _ in range(24):
         if try_sync_from_mac():
             break

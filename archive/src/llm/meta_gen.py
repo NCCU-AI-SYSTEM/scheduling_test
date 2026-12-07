@@ -1,4 +1,4 @@
-"""Generate per-course metadata via gemma4:e4b on home_mac.
+"""Generate per-course metadata via gemma4:e4b on a remote Mac.
 
 Output schema (cached in SQLite `course_meta_v1`):
   summary_100   : 100-char Chinese summary of the course

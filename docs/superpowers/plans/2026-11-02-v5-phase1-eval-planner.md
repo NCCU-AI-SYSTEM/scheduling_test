@@ -6,7 +6,7 @@
 
 **Architecture:** 不改 v4 檢索流程的主幹。規劃器的改動做成新的規劃檔（`data/v4/plans/<slug>.<variant>.jsonl`），沿用 `run_e2e run --planner <slug>.<variant>` 讀取；只有軟條件加分與指名雙路需要動 `src/v4/pipeline.py`。新程式放 `src/v5/`、`scripts/v5/`。
 
-**Tech Stack:** Python 3.13、numpy、pytest、Ollama（hopelab）。
+**Tech Stack:** Python 3.13、numpy、pytest、Ollama（<實驗機>）。
 
 **Spec:** `docs/v5/ROADMAP.md`（A1、B1、B3、B5）
 
@@ -17,7 +17,7 @@
 - 否定只套用在 `weekday`、`hour_range`、`course_lang`；`kind`、`lmt_kind`、`point` 不產生 must_not。
 - bootstrap 與 randomization 預設 10,000 次，種子 20261102。
 - 比較的主指標是 `ndcg_class`（以課程計 nDCG@10），子集指標見 Task 2 的預設比較表。
-- 本機主 repo 的 `.venv` 已損壞，所有 pytest 都在 hopelab 的 v5 目錄跑（先 rsync）。`data/1142.db` 是 git 追蹤的相對 symlink，在 worktree 裡是斷的，不要改它；本機測試不得讀 1142.db 或 course_struct.db，需要資料的步驟都在 hopelab 執行。
+- 本機主 repo 的 `.venv` 已損壞，所有 pytest 都在 <實驗機> 的 v5 目錄跑（先 rsync）。`data/1142.db` 是 git 追蹤的相對 symlink，在 worktree 裡是斷的，不要改它；本機測試不得讀 1142.db 或 course_struct.db，需要資料的步驟都在 <實驗機> 執行。
 - 不改 `r_gold.jsonl` 與 `r_qrels.jsonl`。評審仍是 qwen3:14b。
 - 已定使用者決策見 ROADMAP §2；文件寫作照 `~/.config/claude/rules/common/writing-style.md`，日期寫 2026/11/02。
 
@@ -75,7 +75,7 @@ Expected: FAIL，`ImportError: cannot import name 'query_metrics'`
 Run: `.venv/bin/python -m pytest -q tests/test_v5_e2e_score.py`
 Expected: PASS
 
-- [ ] **Step 5: 在 hopelab 驗證彙總不變**（Task 7 的環境建好後執行）
+- [ ] **Step 5: 在 <實驗機> 驗證彙總不變**（Task 7 的環境建好後執行）
 
 Run: `cp results/v4/e2e/scores.json /tmp/scores.before.json && .venv/bin/python -m scripts.v4.run_e2e score --aspects data/v4/aspects/gemma4_12b.jsonl && diff <(python -m json.tool /tmp/scores.before.json) <(python -m json.tool results/v4/e2e/scores.json)`
 Expected: 沒有輸出；`results/v4/e2e/per_query.jsonl` 有 24 個系統 × 約 176 列。
@@ -385,7 +385,7 @@ git commit -m "feat(v5): planner sampling vote with soft conditions"
 - Produces: `fuse_named(unfiltered: list[Hit], filtered: list[Hit], is_target: Callable[[str], bool], k: int) -> list[Hit]`：先放 unfiltered 中 `is_target` 為真的課（保持原順序），再接 filtered，依 course_id 去重，取前 k。沒有任何目標時回 `filtered[:k]`。
 - Produces: `Config.named_dual: bool = False`。為真且 plan 有 named_course 或 named_teacher、又有條件時，`search` 以 `use_conditions=False` 再跑一次，用 `fuse_named` 合併；`is_target` 檢查課名含 `_named_forms` 之一，且有 named_teacher 時教師欄位含該名字。`named_dual` 與 `named_skips_conditions` 同時為真時以 `named_dual` 為準。
 
-- [ ] **Step 1: 先看資料**：在 hopelab 上（Task 7 Step 3 之後）執行 `python -m scripts.v5.significance --per-query results/v4/e2e/per_query.jsonl --pairs '[{"base":"v4_e4b_nocond","cand":"v4_e4b_merge_namedfix","metric":"mrr","group":"lookup"}]' --show 15`，把落差題的 qid 與原因記到 `docs/v5/LAB_NOTEBOOK.md`。若落差主要不是條件誤篩，停下來回報，不做 Step 2 以後。
+- [ ] **Step 1: 先看資料**：在 <實驗機> 上（Task 7 Step 3 之後）執行 `python -m scripts.v5.significance --per-query results/v4/e2e/per_query.jsonl --pairs '[{"base":"v4_e4b_nocond","cand":"v4_e4b_merge_namedfix","metric":"mrr","group":"lookup"}]' --show 15`，把落差題的 qid 與原因記到 `docs/v5/LAB_NOTEBOOK.md`。若落差主要不是條件誤篩，停下來回報，不做 Step 2 以後。
 
 - [ ] **Step 2: 寫失敗的測試**
 
@@ -420,7 +420,7 @@ git add src/v5/named.py src/v4/pipeline.py scripts/v4/run_e2e.py tests/test_v5_n
 git commit -m "feat(v5): named lookup runs beside the filtered search"
 ```
 
-### Task 7: hopelab 實驗、顯著性與紀錄
+### Task 7: <實驗機> 實驗、顯著性與紀錄
 
 **Files:**
 - Create: `scripts/v5/phase1.sh`、`scripts/v5/phase1_pairs.json`、`docs/v5/LAB_NOTEBOOK.md`、`results/v5/`（`significance.md`、`planner_errors.json`、`e2e/scores.json`、`e2e/per_query.jsonl`、`e2e/*.meta.json`）
@@ -432,9 +432,9 @@ git commit -m "feat(v5): named lookup runs beside the filtered search"
 - [ ] **Step 1: 建 v5 目錄並同步程式**
 
 ```bash
-ssh hopelab 'cd ~/workspace/code/nccu-course && test -d v5 || cp -a v4 v5'
-rsync -a --exclude .venv --exclude data --exclude results --exclude logs --exclude .claude ./ hopelab:~/workspace/code/nccu-course/v5/
-ssh hopelab 'cd ~/workspace/code/nccu-course/v5 && .venv/bin/python -m pytest -q tests/ -k "v4 or v5"'
+ssh <實驗機> 'cd <實驗目錄> && test -d v5 || cp -a v4 v5'
+rsync -a --exclude .venv --exclude data --exclude results --exclude logs --exclude .claude ./ <實驗機>:<實驗目錄>/v5/
+ssh <實驗機> 'cd <實驗目錄>/v5 && .venv/bin/python -m pytest -q tests/ -k "v4 or v5"'
 ```
 
 Expected: 全部 PASS。
@@ -464,7 +464,7 @@ Expected: 印出各維度錯誤數與封閉維度佔比，寫入 `results/v5/pla
 | v5_g12b_all | gemma4_12b.rules_fill_vote3 | --named-dual --soft-weight 0.2 |
 | v5_e4b_* | 同上換 gemma4_e4b | 同上 |
 
-Run: `ssh hopelab bash ~/workspace/code/nccu-course/v5/scripts/v4/bg.sh phase1 bash scripts/v5/phase1.sh`
+Run: `ssh <實驗機> bash <實驗目錄>/v5/scripts/v4/bg.sh phase1 bash scripts/v5/phase1.sh`
 Expected: `logs/phase1.out` 最後一行 `PHASE1 DONE`。
 
 - [ ] **Step 6: 顯著性**

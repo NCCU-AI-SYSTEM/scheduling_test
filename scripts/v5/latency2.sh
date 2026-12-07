@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Planner latency, v4 prompt vs open prompt v2, on an otherwise idle hopelab (05:18 was disturbed).
-#   cd ~/workspace/code/nccu-course/v5 && nohup bash scripts/v5/latency2.sh > logs/latency2.out 2>&1 &
+# Planner latency, v4 prompt vs open prompt v2, on an otherwise idle machine (05:18 was disturbed).
+#   (from the repo root) nohup bash scripts/v5/latency2.sh > logs/latency2.out 2>&1 &
 cd "$(dirname "$0")/../.." || exit 1
 PY=.venv/bin/python
 stamp() { echo "[$(date +%H:%M)] $* load=$(cut -d' ' -f1 /proc/loadavg)" >> logs/latency2.log; }

@@ -19,7 +19,7 @@
 | 角色 | 模型 | 部署 |
 |---|---|---|
 | Dense embedding | BAAI/bge-m3 | 本機 CPU（doc cache pkl） |
-| Reranker | BAAI/bge-reranker-v2-m3 | home_mac（MPS） |
+| Reranker | BAAI/bge-reranker-v2-m3 | <遠端 Mac>（MPS） |
 | LLM 生成（全 batch） | gpt-4o-mini | OpenAI Batch API，< US$2 |
 
 ---

@@ -10,7 +10,7 @@ python -m scripts.v4.build_structured --llm cloud  # 快取沒有的輸入才送
 python -m scripts.v4.verify_structured [--samples] # 覆蓋率、抽樣精確率、一致性檢查、課名簡稱解析
 ```
 
-程式在 `src/v4/structured/`（21 個檔案，最大的 `aliases.py` 256 行）。規則分詞產生的簡稱需要 jieba，hopelab 的環境有，筆電沒有；沒有 jieba 時 alias 表少掉 687 列 rule 來源，其餘結果相同。正式版本在 hopelab 建置。
+程式在 `src/v4/structured/`（21 個檔案，最大的 `aliases.py` 256 行）。規則分詞產生的簡稱需要 jieba，<實驗機> 的環境有，筆電沒有；沒有 jieba 時 alias 表少掉 687 列 rule 來源，其餘結果相同。正式版本在 <實驗機> 建置。
 
 ## 1. 為什麼要這一層
 
@@ -297,7 +297,7 @@ forum query bank 248 題多用 {課} 佔位，真實簡稱只有上表 14 個，
 
 - 程式：`src/v4/structured/`（text、scalars、sessions、targets、rules、clauses、grading、weekly、aipolicy、aliases、prompts、llm、fallback、assemble、card、store、build、verify、audit、aliaseval）
 - 入口：`scripts/v4/build_structured.py`、`scripts/v4/verify_structured.py`
-- 測試：`tests/test_v4_structured_rules.py`、`tests/test_v4_structured_aliases.py`（hopelab 上 39 項通過）
+- 測試：`tests/test_v4_structured_rules.py`、`tests/test_v4_structured_aliases.py`（<實驗機> 上 39 項通過）
 - LLM 快取：`data/v4/structured_cache/`（945 列，488 KB，進 git，重建不必再問模型）
 - 抽查：`data/v4/structured_audit/`（進 git）
 - 輸出：`data/v4/course_struct.db`（26 MB，不進 git，由上面的指令重建）

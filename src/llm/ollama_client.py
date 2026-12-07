@@ -1,6 +1,6 @@
 """Ollama client wrapper.
 
-By default talks to home_mac via SSH tunnel on localhost:11434.
+By default talks to localhost:11434 (e.g. an SSH tunnel to a remote Ollama).
 Fail loud if tunnel is down — do not silent-fallback.
 """
 
