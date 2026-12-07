@@ -56,7 +56,7 @@ def _run_inference(query: str) -> str:
         NotImplementedError：尚未實作
 
     TODO：
-    - 設計 prompt template（可參考 llm_fewshot.py 的 few-shot 格式）
+    - 設計 prompt template
     - 設定 max_new_tokens、temperature 等生成參數
     - 解析輸出的 JSON
     """

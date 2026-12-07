@@ -1,11 +1,10 @@
 """
 Phase 5：pre-filter + retrieval 組合實驗（batch 版）。
 
-比較以下四種設定在 eval_conditions_v1.jsonl 上的 R@10：
+比較以下三種設定在 eval_conditions_v1.jsonl 上的 R@10：
   no_filter  : E7 baseline（BM25 expand + RRF + Rerank，無 filter）
   oracle     : gold SQL conditions → pre-filter → 同 pipeline
   p1         : Regex parser → pre-filter → 同 pipeline
-  p3         : LLM few-shot parser → pre-filter → 同 pipeline
 
 批次設計（避免 per-query encode bottleneck）：
   Step 1. 所有 query 一次 dense encode（~30s for 2160q）
@@ -116,7 +115,6 @@ def _row_to_conditions(row: dict) -> ConditionResult:
 def build_filter_sets(
     rows: list[dict],
     variant: str,
-    p3_fn=None,
 ) -> list[set[str] | None]:
     """
     回傳 list[set | None]，長度 = len(rows)。
@@ -131,9 +129,6 @@ def build_filter_sets(
             allowed_list.append(_get_pg_ids(cond))
         elif variant == "p1":
             cond = regex_v1.parse(row["queries"]["zh"])
-            allowed_list.append(_get_pg_ids(cond))
-        elif variant == "p3" and p3_fn:
-            cond = p3_fn(row["queries"]["zh"])
             allowed_list.append(_get_pg_ids(cond))
         else:
             allowed_list.append(None)
@@ -256,14 +251,13 @@ def run_variant(
     variant: str,
     dense_retriever,
     bm25_retriever,
-    p3_fn=None,
     top_k: int = 10,
     retrieve_k: int = 20,
     no_rerank: bool = False,
 ) -> dict:
     log.info(f"[{variant}] building filter sets ...")
     t0 = time.time()
-    allowed_list = build_filter_sets(rows, variant, p3_fn)
+    allowed_list = build_filter_sets(rows, variant)
     t_filter = time.time() - t0
 
     pool_sizes = [
@@ -314,9 +308,7 @@ def run_variant(
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--variants",      default="no_filter,oracle,p1",
-                   help="comma-separated: no_filter,oracle,p1,p3")
-    p.add_argument("--p3-model",      default="gpt-4.1-mini",
-                   help="LLM model for p3 variant")
+                   help="comma-separated: no_filter,oracle,p1")
     p.add_argument("--limit",         type=int, default=0)
     p.add_argument("--negation-only", action="store_true",
                    help="只評估 has_negation=True 的子集")
@@ -354,14 +346,6 @@ def main():
     dense   = DenseRetriever.from_docs(docs, k=50)
     log.info("Retrievers ready.")
 
-    # p3 parser（lazy）
-    p3_fn = None
-    if "p3" in args.variants.split(","):
-        import functools
-        from src.parsers import llm_fewshot
-        p3_fn = functools.partial(llm_fewshot.parse, model=args.p3_model)
-        log.info(f"p3 parser model: {args.p3_model}")
-
     variants = [v.strip() for v in args.variants.split(",")]
     all_summaries = []
 
@@ -371,7 +355,6 @@ def main():
             variant=variant,
             dense_retriever=dense,
             bm25_retriever=bm25,
-            p3_fn=p3_fn if variant == "p3" else None,
             top_k=args.top_k,
             retrieve_k=args.retrieve_k,
             no_rerank=args.no_rerank,
