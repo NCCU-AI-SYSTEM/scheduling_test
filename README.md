@@ -35,6 +35,6 @@ uv run python -m scripts.v4.demo_search --deploy cpu "週三下午的英文通�
 uv run python -m scripts.v4.run_e2e score                                     # 重算評分
 ```
 
-實驗在 hopelab（RTX 5080）上跑，程式用 rsync 同步，背景工作用 `scripts/v4/bg.sh`。
+實驗在遠端 GPU 機器（RTX 5080）上跑，背景工作用 `scripts/v4/bg.sh`。
 
 `worktree-v5-research` 分支是下一階段的研究，尚未合併。

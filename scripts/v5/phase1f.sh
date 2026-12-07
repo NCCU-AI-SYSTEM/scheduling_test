@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # v5 phase 1f: open prompt v3 (11 more examples, fixed prefix 1,148 tokens so Ollama reuses its
 # cache past the checkpoint; LAB_NOTEBOOK 07:55). Quality on the R-set and T1b, latency GPU / CPU.
-#   cd ~/workspace/code/nccu-course/v5 && nohup bash scripts/v5/phase1f.sh > logs/phase1f.out 2>&1 &
+#   (from the repo root) nohup bash scripts/v5/phase1f.sh > logs/phase1f.out 2>&1 &
 cd "$(dirname "$0")/../.." || exit 1
 LOG=logs/phase1f.log
 PY=.venv/bin/python

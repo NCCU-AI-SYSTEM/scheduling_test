@@ -114,7 +114,7 @@ CREATE TABLE course_meta_v1 (
 | # | 角色 | 模型 | 部署 | 用途 | 必要性 |
 |---|---|---|---|---|---|
 | M1 | Dense embedding | `BAAI/bge-m3` | 本機（CPU，doc embeddings from cache） | 主向量檢索 | 必要 |
-| M2 | Reranker | `BAAI/bge-reranker-v2-m3` | home_mac / home_wsl | top-k 重排 | 必要 |
+| M2 | Reranker | `BAAI/bge-reranker-v2-m3` | <遠端 Mac> / <遠端 WSL 機> | top-k 重排 | 必要 |
 | M3 | 生成 LLM（batch） | `gpt-4o-mini`（OpenAI Batch API） | API | meta 生成、HyDE、Q2D、eval-set 合成 | 必要 |
 | M4 | 替代 dense embedding | `jinaai/jina-embeddings-v3` | 本機 | ablation | Optional |
 
@@ -138,7 +138,7 @@ CREATE TABLE course_meta_v1 (
 
 `BAAI/bge-m3` 在本機 MPS 有 intermittent hang（第一次 query encode 卡死）。
 `src/retrievers/dense.py` 預設使用 CPU；設 `FORCE_MPS=1` 才用 MPS。
-Reranker 建議固定在 home_mac 或 home_wsl 跑（home_wsl 資源較好）。
+Reranker 建議固定在 <遠端 Mac> 或 <遠端 WSL 機> 跑（<遠端 WSL 機> 資源較好）。
 
 ### 3.3 算力估算
 
@@ -147,7 +147,7 @@ Reranker 建議固定在 home_mac 或 home_wsl 跑（home_wsl 資源較好）。
 | LLM 生成（meta / HyDE / Q2D / eval-set） | OpenAI Batch gpt-4o-mini | 24h 內，< US$2 |
 | Dense doc embedding | bge-m3 本機 CPU（從 cache pkl） | 一次性完成 |
 | Query encode（retrieve） | bge-m3 CPU ~50ms/query | 即時 |
-| Reranker | bge-reranker-v2-m3 on home_wsl | ~46s/128 pairs |
+| Reranker | bge-reranker-v2-m3 on <遠端 WSL 機> | ~46s/128 pairs |
 
 ---
 
@@ -388,8 +388,8 @@ scheduling_test/
 | 標註者疲勞、κ 不夠 | 每 query 限制候選 ≤ 30，先用 baseline 預檢索，標註者只審核 |
 | bge-m3 對冷門系所術語 OOV | M3 keywords 步驟強制覆蓋學科術語 |
 | LLM 成本 | 全部走 OpenAI Batch gpt-4o-mini（< US$2 合計） |
-| MPS hang | dense.py 預設 CPU，reranker 在 home_wsl 跑 |
-| reranker 推論慢 | home_wsl 約 46s/128 pairs，500 query × k=20 約 50 分鐘 |
+| MPS hang | dense.py 預設 CPU，reranker 在 <遠端 WSL 機> 跑 |
+| reranker 推論慢 | <遠端 WSL 機> 約 46s/128 pairs，500 query × k=20 約 50 分鐘 |
 
 ---
 

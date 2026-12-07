@@ -10,16 +10,16 @@
 **做了什麼**
 
 - 在 scheduling_test 開 worktree，分支 `research/v4-course-search`。
-- 程式同步到 hopelab:`~/workspace/code/nccu-course/v4`。
+- 實驗在遠端 GPU 機器上跑。
 
 **決策與理由**
 
 - 上一輪 eval v3 的程式沒有 commit，先原樣匯入新分支當第一個 commit（323fe69），保留可追溯性。
-- hopelab 的 torch index 改成 cu128。RTX 5080 是 sm_120，cu126 的 wheel 不支援。
+- <實驗機> 的 torch index 改成 cu128。RTX 5080 是 sm_120，cu126 的 wheel 不支援。
 
 **發現**
 
-- hopelab 上的模型被換過：qwen3:14b、gemma4:e4b 不見了，多了 qwen3.8:27b、gemma4:26b。
+- <實驗機> 上的模型被換過：qwen3:14b、gemma4:e4b 不見了，多了 qwen3.8:27b、gemma4:26b。
 - Ollama Cloud 已登入，`gemma4:31b-cloud` 可用。8 個並發請求就回 HTTP 429，代表雲端有速率限制，這會影響延遲數字，也要寫進部署考量。
 
 ## 22:30　隱私事件
@@ -202,7 +202,7 @@
 ## 23:40　Ollama 一次只載入一個模型
 
 **現象**：HyPE（gemma4:e4b）和評鑑面向抽取（gemma4:12b）並行時，HyPE 每個請求都等到 300 秒逾時。`ollama ps` 只看到 12b。
-**原因**：hopelab 的 Ollama 設定一次只保留一個模型，e4b 的請求排在 12b 後面，一直輪不到。
+**原因**：<實驗機> 的 Ollama 設定一次只保留一個模型，e4b 的請求排在 12b 後面，一直輪不到。
 **處理**：停掉 HyPE，改成依序執行。順序是 GPU 佇列（面向抽取、補評）→ phase 2（修課資格、規劃器）→ phase 2.5（HyPE、補跑 CKIP 與 bge-m3 sparse）→ phase 3（端到端）。
 **對部署的意義**：同一台低階主機上若同時有規劃器、面向抽取等多個模型，要嘛共用同一個模型，要嘛接受切換模型的載入時間（gemma4:26b 首次載入約 40 秒）。
 
@@ -595,7 +595,7 @@
 **發現**
 - 爬蟲依英文 h2 文字切段落，英文課名含 AI 的 24 門課 ai_policy 被寫成 `Course Name:…`，含 Evaluation、Assessment、Testing 的 7 門課 evaluation 也是。這 31 門的真正內容不在資料庫，要修 NCCUCourse（2026/11/01 已修，見當天紀錄）。
 - 體育課用 百分之四十 寫比例，原本的評分規則全漏。
-- 抽查時修了 12 個規則錯誤（Mid-term 沒歸到期中考、第二課 被當成第二週、先修 A(一)(二) 只對到 (一) 等），每個都補了測試，hopelab 上 39 項通過。
+- 抽查時修了 12 個規則錯誤（Mid-term 沒歸到期中考、第二課 被當成第二週、先修 A(一)(二) 只對到 (一) 等），每個都補了測試，<實驗機> 上 39 項通過。
 
 ## 2026/11/01 21:40　搜尋改成只讀 course_struct.db、爬蟲錯誤修復
 
@@ -634,7 +634,7 @@
 
 **意外**
 - rsync -a 會保留來源檔的修改時間。遠端檔案顯示 21:25:51，其實傳輸在 21:26 開始建庫之後才完成，所以第一次重建讀到的是舊資料。以後判斷檔案有沒有更新，要直接查內容，不能看修改時間。
-- hopelab 的 Ollama 系統服務從 10/13 起就沒有在跑，之前用的是以使用者身分執行的 `ollama serve`，這個行程今天停了，評審因此失敗。已經用同樣方式重新啟動。
+- Ollama 行程中途停了，評審因此失敗，重新啟動後繼續。
 
 ---
 
@@ -693,7 +693,7 @@
 - 決定：CPU 版維持不重排。
 
 **v4 放進 PostgreSQL**（使用者問：其他功能都靠 PostgreSQL，v4 要不要全改、改了準確度變多少）
-- 在 hopelab 開 ParadeDB 容器 `v4-paradedb`，只綁 127.0.0.1:5434，沒有動到其他人的容器。
+- 開 ParadeDB 容器 `v4-paradedb`，只綁 127.0.0.1。
 - 硬條件寫成 SQL：346 組條件選出的課和 Python 完全相同。
 - 向量：一開始用 pgvector cosine，前 10 名只有 24% 和 numpy 相同。查單一題發現存進去的向量長度是 1.0000x（fp16 正規化），cosine 把它除掉，相近的分數換了位置。改用內積 `<#>` 後 89% 完全相同，前 50 名重疊 0.999。
 - BM25：同一組字元 n-gram，pg_search 和 rank_bm25 前 10 名重疊 0.766，公式參數不同。
@@ -708,7 +708,7 @@
 - contract.yaml 升到第 9 版，加 v4 的向量模型、維度、斷詞方式；load_v4 遇到學期、模型或維度不符的檔案會拒絕。
 - prep.release 以子命令 build、promote、rollback、list 管理 `releases/`，每次建置一個資料夾，`current`、`previous` 用 symlink 切換。
 - docker-compose 的 postgres 原本開在所有網卡、預設密碼，改成只綁 127.0.0.1。
-- hopelab 試跑 114-2 抓到三個問題（舊爬蟲檔 smtQty 型別、pgloader 記憶體、paradedb schema 衝突），細節在 PG_MIGRATION.md。修好後成品還原到全新容器，搜尋分數和實驗表相同（0.864 / 0.918）。
+- <實驗機> 試跑 114-2 抓到三個問題（舊爬蟲檔 smtQty 型別、pgloader 記憶體、paradedb schema 衝突），細節在 PG_MIGRATION.md。修好後成品還原到全新容器，搜尋分數和實驗表相同（0.864 / 0.918）。
 - 使用者另外問自動上線：資料庫容器只在第一次啟動匯入 `db/init/`，換版要另外處理，建議匯入新資料庫再改名切換，寫在 PG_MIGRATION.md，還沒實作。
 
 ## 2026/11/03　整理 repo、移植準備
@@ -716,7 +716,6 @@
 **整理**（使用者決定：照 v4 移植、v5 凍結、舊實驗搬 `archive/`）
 - 依 import、`python -m` 與文字引用，算出 v4 和 v5 分支都用不到的 70 個檔案，搬進 `archive/`。`scripts/v4` 分成這一層、`analysis/`、`runs/`，v5 與 `prep.release` 依賴的路徑不動。
 - 驗收條件是和 v5 的合併衝突不增加，整理前後都是 `pipeline.py`、`run_e2e.py` 兩個檔案。
-- hopelab：舊 `scheduling_test/` 刪除前比對內容，有 43 個檔案別處沒有（主要是 `results/v3`），和未提交的 diff 一起打包成 `archive/old_scheduling_test_unique.tgz`。Ollama 從 100 GB 降到 23 GB，留 e4b、12b、qwen3:14b、31b-cloud。
 
 **移植準備**：兩個缺口補上並驗證，數字在 `PORTING.md` 第 5 節。
 - `load_struct_pg` 從成品的 `v4` schema 載入，和 SQLite 完全相同。`channel` 原本靠 `rowid` 排序，PostgreSQL 用 `ctid`。

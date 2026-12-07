@@ -169,7 +169,7 @@ def seed_aliases(cat: Catalogue) -> list[Alias]:
 def rule_aliases(cat: Catalogue, taken: set[str]) -> list[Alias]:
     """Initials of jieba words for 114-2 base names (資料結構 -> 資結). Skipped without jieba."""
     try:
-        import jieba  # noqa: PLC0415 - optional dependency, present on hopelab
+        import jieba  # noqa: PLC0415 - optional dependency, present on the experiment machine
     except ImportError:
         return []
     jieba.setLogLevel(60)

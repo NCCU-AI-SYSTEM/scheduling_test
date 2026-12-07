@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # v5 phase 1b: shorter open-field planner prompt (rules own the closed conditions) and the
 # 512-token reranker, quality on the R-set and planner latency on GPU and CPU.
-#   cd ~/workspace/code/nccu-course/v5 && nohup bash scripts/v5/phase1b.sh > logs/phase1b.out 2>&1 &
+#   (from the repo root) nohup bash scripts/v5/phase1b.sh > logs/phase1b.out 2>&1 &
 cd "$(dirname "$0")/../.." || exit 1
 LOG=logs/phase1b.log
 PY=.venv/bin/python

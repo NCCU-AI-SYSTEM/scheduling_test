@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # v5 phase 1d: phase 1c split by model. e4b first (fits next to the qwen3:14b judge another
 # session keeps loaded), 12b once nothing else holds the GPU, then judge, score, significance.
-#   cd ~/workspace/code/nccu-course/v5 && nohup bash scripts/v5/phase1d.sh > logs/phase1d.out 2>&1 &
+#   (from the repo root) nohup bash scripts/v5/phase1d.sh > logs/phase1d.out 2>&1 &
 cd "$(dirname "$0")/../.." || exit 1
 LOG=logs/phase1d.log
 PY=.venv/bin/python

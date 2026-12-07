@@ -11,19 +11,19 @@
 | 執行期不靠 SQLite | 完成。`load_struct_pg` 從 `v4` schema 載入 | 第 5 節 |
 | 規劃器走 OpenAI 相容端點 | 完成 | 第 5 節 |
 | course_id 對得上後端 | 是。`v4.doc` 2,655 門全部在 `public.course`（114-2），課程詳情和排課不必轉換 | 2026/11/03 查詢 |
-| 115-1 資料 | 完成。2026/11/03 爬完並建出成品，放在 hopelab 的 `releases/115-1_20261103-1552`，尚未 promote | 第 6 節 |
+| 115-1 資料 | 完成。2026/11/03 爬完並建出成品，放在 <實驗機> 的 `releases/115-1_20261103-1552`，尚未 promote | 第 6 節 |
 | 資料預備搬進 CourseDataPrep | 完成，draft PR（CourseDataPrep `feat/v4-dataprep`，2026/11/30）。`src/v4/structured/` 與 build_structured、build_runtime、extract_aspects、verify_structured、prepare_semester（改名 `prep.v4.gate`）搬到 `prep.v4`，來源 v5.0（`2dd2834`）；`prep.release` 不再依賴這個 repo（`V4_REPO` 拿掉）；LLM 改由 `models.yaml` 選；`EMBED_DEVICE=auto`。完整 release 與 115-1 成品的比對待 GPU 機器 | 第 3 節 |
 | 查詢端搬進後端 | 未開始 | 第 3 節 |
 
 ## 2. 上線時的行為
 
-部署目標是 CS Lab 的 clip6（x86，2 張 V100，共用）。2026/11/03 原本寫的 DGX Spark 不再採用。正式環境跑 GPU 設定；同一份程式在沒有可用 GPU 時自動退回 CPU 設定（使用者，2026/11/30）：
+部署目標是一台共用的 x86 GPU 主機。2026/11/03 原本寫的 DGX Spark 不再採用。正式環境跑 GPU 設定；同一份程式在沒有可用 GPU 時自動退回 CPU 設定（使用者，2026/11/30）：
 
-- `V4_DEVICE=auto`（預設）：`torch.cuda.is_available()` 為真，而且 `torch.cuda.mem_get_info()` 的可用 VRAM 夠放 e5 加重排（maty 實測約 3.2 GB，門檻 4 GB）才用 `cuda`，否則 `cpu`。只看 `is_available` 不夠：clip6 的 GPU 被別人的 llama-server 佔滿（每張約 31 GB），載上去會 OOM。設成 `cuda` 或 `cpu` 時照設定走。
+- `V4_DEVICE=auto`（預設）：`torch.cuda.is_available()` 為真，而且 `torch.cuda.mem_get_info()` 的可用 VRAM 夠放 e5 加重排（實測約 3.2 GB，門檻 4 GB）才用 `cuda`，否則 `cpu`。只看 `is_available` 不夠：共用主機的 GPU 被別人的服務佔滿時，載上去會 OOM。設成 `cuda` 或 `cpu` 時照設定走。
 - `V4_RERANK=auto`（預設）：`cuda` 時開（前 20 名、截 512 token），`cpu` 時關（CPU 上約 8 秒）。`on`、`off` 強制。
 - e5 在 GPU 用 fp16、CPU 用 fp32。規劃器走 Ollama 或相容端點，GPU 由服務自己決定。
 - 啟動時記錄實際選到的裝置、重排開關與原因，在健康檢查或 log 看得到。`auto` 的判斷寫成純函數，單元測試不需要 GPU。
-- clip6 目前照 `auto` 會退回 CPU。CPU 設定在 v5 的 R 子集 nDCG 0.876，過第 7 節的 0.85 門檻；v4 的 CPU 設定（e4b 0.809、12b 0.841）過不了。
+- 部署主機目前照 `auto` 會退回 CPU。CPU 設定在 v5 的 R 子集 nDCG 0.876，過第 7 節的 0.85 門檻；v4 的 CPU 設定（e4b 0.809、12b 0.841）過不了。
 
 資料端（CourseDataPrep）用同樣的規則建向量（`EMBED_DEVICE=auto`），manifest 記下裝置與精度，因為 fp16 與 fp32 的向量有細微差異，可能讓前幾名的近似並列換位。
 
@@ -76,12 +76,10 @@
 | `V4_RERANK` | 預設開啟；沒有 GPU 的環境關閉 |
 | 端點 | 沿用 `OPENAI_BASE_URL`、`OPENAI_API_KEY`。LiteLLM 要多加一條規劃器模型的路由 |
 
-**部署機器**（2026/11/30，clip6；取代原本的 DGX Spark 段落）
-- clip6 是 x86，pgloader 可用。torch 要換成 CUDA 版（先查 clip6 的驅動版本；maty 的經驗是 driver 555 只能用 cu124 的 torch 2.6），沒有 GPU 的環境維持 CPU index；容器要 `--gpus all`。
-- clip6 的 GPU 現在被佔滿，照第 2 節的 `auto` 會退回 CPU。規劃器也可走雲端相容端點（未實測，查詢會送到外部服務，要使用者同意）。
-- clip6 的共用 Ollama 是別人服務的一部分，沒有 gemma4 模型，不要在上面載模型。
-- 只能透過使用者開好的 tmux session `cslab` 操作（雙重驗證）。
-- 延遲數字都是在 hopelab（x86、RTX 5080）量的，到 clip6 要重量。
+**部署機器**（2026/11/30；取代原本的 DGX Spark 段落）
+- x86，pgloader 可用。torch 要換成配合驅動版本的 CUDA 版（driver 555 只能用 cu124 的 torch 2.6），沒有 GPU 的環境維持 CPU index；容器要 `--gpus all`。
+- GPU 被佔滿時照第 2 節的 `auto` 退回 CPU。規劃器也可走雲端相容端點（未實測，查詢會送到外部服務，要使用者同意）。
+- 延遲數字都是在 RTX 5080 的 x86 機器上量的，換機器要重量。
 
 **啟動**：`check_contract()` 多比對 `v4_embed_model`、`v4_embed_dim`、`v4_bm25_tokens`；`contract.yaml` 換成第 9 版（由 `ops.deploy` 處理）。程序啟動時載入一次 `load_struct_pg` 並常駐；換版後 `ops.deploy` 會重啟 app，不需要熱更新。
 
@@ -91,7 +89,7 @@
 
 ## 5. 已驗證的項目
 
-用 `scripts/v4/runs/port_readiness.sh` 在 hopelab 對真實成品（114-2）跑：
+用 `scripts/v4/runs/port_readiness.sh` 在 <實驗機> 對真實成品（114-2）跑：
 
 | 檢查 | 結果 |
 |---|---|
@@ -127,7 +125,7 @@
 | 項目 | 門檻 | 怎麼量 |
 |---|---|---|
 | 檢索品質 | 以課程計 nDCG@10 不低於 0.85（GPU 設定是 0.86） | `run_e2e`，114-2 的 R 子集 |
-| 單次搜尋 | p50 不超過 1 秒（規劃加搜尋，hopelab 約 0.72 秒） | `run_e2e` |
+| 單次搜尋 | p50 不超過 1 秒（規劃加搜尋，<實驗機> 約 0.72 秒） | `run_e2e` |
 | 記憶體 | app 常駐增加不超過 5 GB | 容器統計 |
 | 課表與 SSE | `courses`、`plans` 事件照舊，course_id 都能加入課表 | CourseLangChain 既有測試 |
 | 回退 | 把開關改回 `legacy` 並重啟就恢復 | 手動 |
@@ -138,7 +136,7 @@
 - **規劃器的模型來源**：正式環境若用 Gemini 等外部端點而沒有 gemma4，規劃品質沒有量過，換模型要先跑 `score_planner`。
 - **`alias.in_1142` 欄位名**綁了學期但內容是通用的，搬進 CourseDataPrep 時要改名。
 - **R 子集只有 114-2**：115-1 沒有對應的標註，上線前只能驗流程，品質要等 T5（v5 ROADMAP）或真實問句。
-- **面向抽取的輸出只在 hopelab**：`data/v4/aspects/` 沒有進 git，換建置機器要整個目錄帶過去，否則要重抽（這次 13 分鐘）。
+- **面向抽取的輸出只在 <實驗機>**：`data/v4/aspects/` 沒有進 git，換建置機器要整個目錄帶過去，否則要重抽（這次 13 分鐘）。
 
 ## 9. 之後轉接 v5
 
