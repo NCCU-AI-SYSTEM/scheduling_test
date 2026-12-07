@@ -25,8 +25,7 @@ batches/*.out
 # Env
 .env
 
-# Hermes / Claude
-.hermes/
+# Claude
 .claude/
 CLAUDE.md
 docs/AI_*

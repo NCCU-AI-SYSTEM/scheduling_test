@@ -2,7 +2,7 @@
 Parser 實驗（Phase 4 後半）
 
 對 eval_conditions_v1.jsonl 的每筆 queries.zh，
-用 P0~P4 各 parser 解析，比較與 ground truth 的差距。
+用 P0、P1 兩種 parser 解析，比較與 ground truth 的差距。
 
 指標：
   - Slot F1（每個維度分開）
@@ -12,7 +12,7 @@ Parser 實驗（Phase 4 後半）
 使用：
   uv run python scripts/eval_parser.py
   uv run python scripts/eval_parser.py --limit 200
-  uv run python scripts/eval_parser.py --parsers p0,p1,p2,p3,p4
+  uv run python scripts/eval_parser.py --parsers p0,p1
 """
 
 from __future__ import annotations
@@ -22,8 +22,6 @@ import json
 import logging
 import sys
 import time
-import threading
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from collections import defaultdict
 
@@ -41,33 +39,12 @@ EVAL_PATH = ROOT / "data/raw/eval_conditions_v1.jsonl"
 DIMS = ["course_lang", "weekday", "hour_range", "point", "kind", "lmt_kind", "unit"]
 
 
-def load_parser(name: str, model: str | None = None):
-    """
-    動態載入 parser，回傳 (parse_fn, label)。
-    支援 p2@gpt-4.1-mini 格式指定 model。
-    """
-    if "@" in name:
-        name, model = name.split("@", 1)
-
+def load_parser(name: str):
+    """回傳 (parse_fn, label)。"""
     if name == "p0":
         return rule_v0.parse, "P0 Rule-based"
     if name == "p1":
         return regex_v1.parse, "P1 Regex+否定詞"
-
-    from src.parsers import llm_zeroshot, llm_fewshot, llm_structured
-
-    if name == "p2":
-        label = f"P2 zero-shot [{model or 'default'}]"
-        fn = lambda q, _m=model: llm_zeroshot.parse(q, model=_m)
-        return fn, label
-    if name == "p3":
-        label = f"P3 few-shot [{model or 'default'}]"
-        fn = lambda q, _m=model: llm_fewshot.parse(q, model=_m)
-        return fn, label
-    if name == "p4":
-        label = f"P4 structured [{model or 'default'}]"
-        fn = lambda q, _m=model: llm_structured.parse(q, model=_m)
-        return fn, label
     raise ValueError(f"Unknown parser: {name}")
 
 
@@ -178,9 +155,8 @@ def print_summary(s: dict) -> None:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit",   type=int, default=0)
-    parser.add_argument("--parsers", default="p0,p1", help="e.g. p0,p1,p3@gpt-4.1-mini")
+    parser.add_argument("--parsers", default="p0,p1", help="p0,p1")
     parser.add_argument("--eval",    default=str(EVAL_PATH))
-    parser.add_argument("--workers", type=int, default=10, help="LLM 並行數（預設 10）")
     args = parser.parse_args()
 
     parser_names = [p.strip() for p in args.parsers.split(",")]
@@ -209,9 +185,6 @@ def main():
         log.info(f"Running {label} ...")
         results_map: dict[int, dict] = {}
         t0 = time.time()
-        base_name = pname.split("@")[0]
-        is_llm = base_name not in ("p0", "p1")
-
         def _run_one(idx_row):
             idx, row = idx_row
             query = row["queries"]["zh"]
@@ -222,23 +195,11 @@ def main():
                 pred = ConditionResult()
             return idx, eval_one(pred, row)
 
-        if is_llm and args.workers > 1:
-            with ThreadPoolExecutor(max_workers=args.workers) as ex:
-                futures = {ex.submit(_run_one, (i, row)): i
-                           for i, row in enumerate(rows)}
-                done = 0
-                for fut in as_completed(futures):
-                    idx, result = fut.result()
-                    results_map[idx] = result
-                    done += 1
-                    if done % 200 == 0:
-                        log.info(f"  {pname}: {done}/{len(rows)}")
-        else:
-            for i, row in enumerate(rows):
-                _, result = _run_one((i, row))
-                results_map[i] = result
-                if (i + 1) % 200 == 0:
-                    log.info(f"  {pname}: {i+1}/{len(rows)}")
+        for i, row in enumerate(rows):
+            _, result = _run_one((i, row))
+            results_map[i] = result
+            if (i + 1) % 200 == 0:
+                log.info(f"  {pname}: {i+1}/{len(rows)}")
 
         results = [results_map[i] for i in range(len(rows))]
 
