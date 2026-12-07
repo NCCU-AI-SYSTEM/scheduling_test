@@ -1,6 +1,6 @@
 """Minimal Ollama /api/chat client with timing, for benchmarking local and cloud models.
 
-Kept dependency-free (urllib) so the same code runs on hopelab and a laptop, and
+Kept dependency-free (urllib) so the same code runs on the experiment machine and a laptop, and
 so latency numbers include nothing but the HTTP round trip.
 """
 

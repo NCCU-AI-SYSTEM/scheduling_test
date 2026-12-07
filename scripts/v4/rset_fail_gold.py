@@ -156,7 +156,7 @@ VAGUE = [
 
 # ── regressions seen in real runs; outside the three classes and their 24-question count ──
 REGRESSION = [
-    # pT <部署主機> run on main, 2026/12/06: retrieve returned 10 courses, the agent answered 抱歉，沒有找到
+    # pT run on main, 2026/12/06: retrieve returned 10 courses, the agent answered 抱歉，沒有找到
     # 符合條件的課程. p7's H6 (2026/12/07) showed why: 民法債編總論(一) is not offered in 115-1, the 10 courses
     # were (二), 各論 and other 民法 courses. The right reply corrects the premise and offers those.
     Q("f300", "regression", "course_not_offered", "研究所的民法債編總論(一)有學長姐修過嗎", [],

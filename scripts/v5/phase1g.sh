@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # v5 phase 1g: the recommended configuration as a whole. Quality: e4b open prompt v3 + rules,
 # dense only, reranker 512 on the R-set and T2. Latency: one query end to end, live, GPU and CPU.
-#   cd ~/workspace/code/nccu-course/v5 && nohup bash scripts/v5/phase1g.sh > logs/phase1g.out 2>&1 &
+#   (from the repo root) nohup bash scripts/v5/phase1g.sh > logs/phase1g.out 2>&1 &
 cd "$(dirname "$0")/../.." || exit 1
 LOG=logs/phase1g.log
 PY=.venv/bin/python

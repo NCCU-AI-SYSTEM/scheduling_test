@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # v5 phase 1: planner variants (rules, unit cleaning, sampling vote, named dual path) and
 # reranker budget, end to end on the R-set, then judge new pairs, score, significance.
-#   cd ~/workspace/code/nccu-course/v5 && nohup bash scripts/v5/phase1.sh > logs/phase1.out 2>&1 &
+#   (from the repo root) nohup bash scripts/v5/phase1.sh > logs/phase1.out 2>&1 &
 cd "$(dirname "$0")/../.." || exit 1
 LOG=logs/phase1.log
 PY=.venv/bin/python

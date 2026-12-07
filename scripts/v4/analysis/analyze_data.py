@@ -21,11 +21,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_DB = Path("/Users/pengqize/Documents/code/NCCU-AI-SYSTEM/NCCUCourse/1142.db")
+DEFAULT_DB = ROOT.parent / "NCCUCourse" / "1142.db"
 DEFAULT_UNIT_JSON = DEFAULT_DB.parent / "data" / "unit.json"
-DEFAULT_TRANSCRIPT = Path(
-    "/Users/pengqize/Documents/code/NCCU-AI-SYSTEM/scheduling_test/data/exportStudentData.json"
-)
+DEFAULT_TRANSCRIPT = ROOT / "data" / "exportStudentData.json"
 
 # ── period table ─────────────────────────────────────────────────────────────
 # Verified two ways: (1) COURSE.timeEn (official English time string, e.g.

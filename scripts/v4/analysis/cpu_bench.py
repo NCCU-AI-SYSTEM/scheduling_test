@@ -1,6 +1,6 @@
 """CPU-only cost of encoders and rerankers: can the search run on a machine without a GPU?
 
-hopelab's CPU is a 12-core Ryzen 9 9900X, so each model is timed with 12 threads and
+The reference CPU is a 12-core Ryzen 9 9900X, so each model is timed with 12 threads and
 with 4 threads (a typical laptop). Each (model, threads) runs in its own subprocess so
 peak resident memory belongs to that model alone.
 

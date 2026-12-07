@@ -25,7 +25,7 @@
 - [x] 完成 LLM-synth 評估集 (8,253 query) 的初步跑分。
 - [x] 成本優化：全面改用 GPT-4o-mini Batch API ($\approx$ US$1.6)。
 
-### 🟡 進行中 (home_wsl)
+### 🟡 進行中 (<遠端 WSL 機>)
 - [ ] `d-v2 + dense + rerank(k=20)` $\rightarrow$ 計算分數中。
 - [ ] `hyde + dense + rerank(k=20)` $\rightarrow$ 等待排隊。
 - [ ] `q2d + dense + rerank(k=20)` $\rightarrow$ 等待排隊。

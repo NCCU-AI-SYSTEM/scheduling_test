@@ -2,7 +2,7 @@
 # v5 phase 3a: retrieval alone on T2 (hard topic drafts, not yet reviewed). Reference plans, so
 # need = the sentence and no conditions; differences come from retrieval only. Judge = qwen3:14b
 # on pooled top 10, as for the R-set.
-#   cd ~/workspace/code/nccu-course/v5 && nohup bash scripts/v5/phase3a.sh > logs/phase3a.out 2>&1 &
+#   (from the repo root) nohup bash scripts/v5/phase3a.sh > logs/phase3a.out 2>&1 &
 cd "$(dirname "$0")/../.." || exit 1
 LOG=logs/phase3a.log
 PY=.venv/bin/python

@@ -1,6 +1,6 @@
 # v5 研究路線圖：檢索與評估
 
-日期：2026/11/02　分支：`worktree-v5-research`（快轉到 main 5bb123a）　實驗機：hopelab，目錄 `~/workspace/code/nccu-course/v5`
+日期：2026/11/02　分支：`worktree-v5-research`（快轉到 main 5bb123a）
 
 v4 的結果與待辦見 `docs/v4/REPORT.md` §1、§7.3。v5 處理 v4 留下的兩個問題：評估分不出系統好壞，規劃器是實測落差最大的元件。v5 不移植到 CourseLangChain，移植另開計畫。
 
@@ -63,11 +63,11 @@ v4 的結果與待辦見 `docs/v4/REPORT.md` §1、§7.3。v5 處理 v4 留下�
 
 ## 6. 實驗機慣例
 
-- 程式在本機寫，`rsync` 到 hopelab 的 v5 目錄後執行；資料與結果不同步回 git，只同步 `results/v5/` 的彙總與逐題指標。
+- 程式在本機寫，`rsync` 到 <實驗機> 的 v5 目錄後執行；資料與結果不同步回 git，只同步 `results/v5/` 的彙總與逐題指標。
 - 測試：`.venv/bin/python -m pytest -q tests/ -k v5`。
-- 背景工作：`ssh hopelab bash ~/workspace/code/nccu-course/v5/scripts/v4/bg.sh <log> <command...>`。
+- 背景工作：`bash scripts/v4/bg.sh <log> <command...>`。
 - 判斷檔案是否更新看內容，不看修改時間（`rsync -a` 會保留來源時間，見 v4 LAB_NOTEBOOK 2026/11/01）。
-- hopelab 是共用的：開跑前先看 `pgrep -af run_e2e` 與 `ollama ps`。換模型前呼叫 `unload()` 或 `ollama stop`，否則下一個模型會等前一個的 30 分鐘 keep_alive（LAB_NOTEBOOK 2026/11/02 06:30）。本機測試可以用 `.venv/bin/python -m pytest -q tests/ -k v5`（2026/11/02 已重建 `.venv`）。
+- <實驗機> 是共用的：開跑前先看 `pgrep -af run_e2e` 與 `ollama ps`。換模型前呼叫 `unload()` 或 `ollama stop`，否則下一個模型會等前一個的 30 分鐘 keep_alive（LAB_NOTEBOOK 2026/11/02 06:30）。本機測試可以用 `.venv/bin/python -m pytest -q tests/ -k v5`（2026/11/02 已重建 `.venv`）。
 
 ## 7. 進度（2026/11/02 08:55）
 
@@ -132,7 +132,7 @@ v4 的結果與待辦見 `docs/v4/REPORT.md` §1、§7.3。v5 處理 v4 留下�
 
 **現況的問題**
 
-- `src/eval/conditions.py:54` 的通識類別是整串比對，跨領域的課全被排除。114-2 社會相關通識（已扣停開，以課號計）只回傳社會通識 37 門，加上跨領域是 52 門。1 學分的課只有跨領域(人文、社會) 的 1 門，不修正就湊不出 1 + 3。原本寫的 39 門、88 門、3 門是 COURSE 表的列數，同一門課有重複列（LAB_NOTEBOOK 2026/11/30）。2026/11/30 第 1 項完成，R 子集重跑等 hopelab 恢復。評估也受影響：跨領域的課在含通識類別的題目裡被當成不符硬條件、得 0 分。
+- `src/eval/conditions.py:54` 的通識類別是整串比對，跨領域的課全被排除。114-2 社會相關通識（已扣停開，以課號計）只回傳社會通識 37 門，加上跨領域是 52 門。1 學分的課只有跨領域(人文、社會) 的 1 門，不修正就湊不出 1 + 3。原本寫的 39 門、88 門、3 門是 COURSE 表的列數，同一門課有重複列（LAB_NOTEBOOK 2026/11/30）。2026/11/30 第 1 項完成，R 子集重跑等 <實驗機> 恢復。評估也受影響：跨領域的課在含通識類別的題目裡被當成不符硬條件、得 0 分。
 - `src/v5/slots.py:33` 的 `_POINT` 不看前文：還差 3 學分社會通識被抽成 `point: 3`，2 學分的課被硬過濾。還差 4 學分沒被抽到，只是因為 `_POINT` 只認 1–3。
 
 **要改的地方**
@@ -188,7 +188,7 @@ v4 的結果與待辦見 `docs/v4/REPORT.md` §1、§7.3。v5 處理 v4 留下�
 
 ## 9. 2026/11/30 新增：評量規則、互動偏好、歷屆評鑑只連同一位老師
 
-程式在 `v5-fixes` 分支（worktree `.claude/worktrees/v5-fixes`，從 4471ec3 分出，尚未 commit），測試 `tests/test_v5_fixes_1130.py`，`-k "v4 or v5"` 共 172 個通過。起點是 T4 爬到的真實問句多在問評量方式、互動、負擔、能不能修。使用者決定三項都現在修，maty 上 gemma4:12b 抽面向已先停（已抽的 95 組改名作廢）。
+程式在 `v5-fixes` 分支（worktree `.claude/worktrees/v5-fixes`，從 4471ec3 分出，尚未 commit），測試 `tests/test_v5_fixes_1130.py`，`-k "v4 or v5"` 共 172 個通過。起點是 T4 爬到的真實問句多在問評量方式、互動、負擔、能不能修。使用者決定三項都現在修，<第二實驗機> 上 gemma4:12b 抽面向已先停（已抽的 95 組改名作廢）。
 
 ### E3 評量規則（`src/v4/assessment.py`）
 
@@ -201,7 +201,7 @@ v4 的結果與待辦見 `docs/v4/REPORT.md` §1、§7.3。v5 處理 v4 留下�
 
 - 新面向 interaction：大綱授課方式的討論加小組活動比例，切成 1–5 級，切點 20、40、50、60%（114-2 的第 20、40、60、80 百分位）。100% 講述的 49 門是 1。
 - 只看大綱，不看評鑑。比例是老師自填，只當參考。
-- 規劃器的兩份提示詞與面向清單都加了 interaction，v5 提示詞多一個範例。提示詞改了，maty 上舊的規劃快取都要重做。
+- 規劃器的兩份提示詞與面向清單都加了 interaction，v5 提示詞多一個範例。提示詞改了，<第二實驗機> 上舊的規劃快取都要重做。
 - 標準答案：r162 主題改成英文口說並加 interaction+；r228 拿掉主題，加 interaction+（在 v5-research 的 `rset_gold.py`）。r093（這個老師是唸投影片型還是會互動討論）需要前文，維持 out_of_scope。
 
 ### E5 歷屆評鑑只連同一位老師（`src/v4/catalog.py` 的 `_attach_history`）
@@ -209,7 +209,7 @@ v4 的結果與待辦見 `docs/v4/REPORT.md` §1、§7.3。v5 處理 v4 留下�
 - 原本用科目代碼連歷屆課時不看老師。改成：科目代碼或課名相同的歷屆課都是候選，但每則評鑑要用 RATE.teacherId 對到這門課的老師之一才保留；合開的課逐位老師比對。
 - TEACHER 表缺 289 個教師 ID（46,162 則評鑑），對不到姓名時改看那次開課的授課老師欄位，避免誤刪同一位老師的評鑑。
 - 114-2 的影響：連到的評鑑 163,253 → 139,379 則；678 門變少、73 門變多（同一位老師在別的科目代碼下開過的同名課）；評鑑 3 則以上、會抽面向的課 1,622 → 1,501；131 門原本的評鑑全是別的老師的，現在沒有評鑑。
-- 評鑑面向要用新程式在 maty 重抽。
+- 評鑑面向要用新程式在 <第二實驗機> 重抽。
 
 ### 資料來源（使用者，2026/11/30）
 
@@ -217,7 +217,7 @@ v4 的結果與待辦見 `docs/v4/REPORT.md` §1、§7.3。v5 處理 v4 留下�
 
 ### 方案 A 後的第二輪修正（2026/11/30，使用者同意四項都做）
 
-方案 A（maty，只用大綱面向、不用評審）在 r136、r224、r218、r193 兩版都是 0。原因在規則（`src/v5/slots.py`）與流程，不在 e4b：v5 規劃器只填開放欄位，學分、星期由規則抽。測試 `tests/test_v5_fixes_1130b.py`；`tests/test_v5_slots.py` 的 4 個案例照新的標準答案更新。全部 205 個測試通過，`test_loader` 的失敗是 worktree 的 `data/1142.db` symlink 斷掉，原本就有。
+方案 A（<第二實驗機>，只用大綱面向、不用評審）在 r136、r224、r218、r193 兩版都是 0。原因在規則（`src/v5/slots.py`）與流程，不在 e4b：v5 規劃器只填開放欄位，學分、星期由規則抽。測試 `tests/test_v5_fixes_1130b.py`；`tests/test_v5_slots.py` 的 4 個案例照新的標準答案更新。全部 205 個測試通過，`test_loader` 的失敗是 worktree 的 `data/1142.db` symlink 斷掉，原本就有。
 
 1. 還差 N 學分不抽成學分條件：同一子句裡學分數前面有差、缺、剩、補、湊就跳過。
 2. 放寬順序把學分移到通識類別前面（`src/v4/pipeline.py` 的 `RELAX_ORDER`）。原本 r224 會先丟人文通識，回傳全校 2 學分的晚上課。
@@ -237,15 +237,15 @@ v4 的結果與待辦見 `docs/v4/REPORT.md` §1、§7.3。v5 處理 v4 留下�
 - 計分（`run_e2e` 的 `_offering`）用同一條規則：沒開這門課的指名老師不算進命中條件，所以 r193 任何一門統計學都算命中。規則共用 `src/v4/catalog.py` 的 `offering_teachers`。
 - 114-2 實際目錄上，r193 的前 10 名全是統計學（蔡紋琦、余清祥等），附上述標註。測試 `tests/test_v5_named_missing.py` 與 `tests/test_v5_e2e_score.py` 新增兩個案例，全部 210 個測試通過。
 
-### 方案 B：重抽評鑑面向、評審（2026/11/30，hopelab）
+### 方案 B：重抽評鑑面向、評審（2026/11/30，<實驗機>）
 
 目的是量 E5（歷屆評鑑只連同一位老師）與 E4（互動偏好）各自的效果，兩者分開比，避免混在一起。
 
 **設定**
 - 程式：v5.0（`2dd2834`）的 tag 匯出，`data/` 另外放。`scripts/v4/run_e2e.py` 宣告了兩次 `--rerank-k`（433、453 行，內容相同，main 也一樣），argparse 會直接報錯；這次用外部啟動器讓 argparse 以 `resolve` 處理，原始碼沒改；main 已在 `603b98b` 修正。
-- 資料：hopelab 的 114-2 `course_struct.db`（2026/11/02 建，文字雜湊 `2c5da4999a79af77`）。每組只換 `aspect` 表，用 v5.0 的 `build_aspects` 重建，所以每組都有 interaction，差別只在評鑑面向檔。
+- 資料：<實驗機> 的 114-2 `course_struct.db`（2026/11/02 建，文字雜湊 `2c5da4999a79af77`）。每組只換 `aspect` 表，用 v5.0 的 `build_aspects` 重建，所以每組都有 interaction，差別只在評鑑面向檔。
 - 檢索設定同 §7 的 GPU 欄：e5、不用 BM25、Qwen3-Reranker-0.6B 前 20 名截 512 token、`--merge --named-fix --struct`。
-- 評審 qwen3:14b（`umbrela-zh-v1`）。快取沿用 hopelab 舊副本的 39,365 組，這次前 10 名新出現的 24 組另外評，6 組系統的前 10 名全部有分數（judged 1.00）。
+- 評審 qwen3:14b（`umbrela-zh-v1`）。快取沿用 <實驗機> 舊副本的 39,365 組，這次前 10 名新出現的 24 組另外評，6 組系統的前 10 名全部有分數（judged 1.00）。
 - 指標照 `run_e2e score`：nDCG@10 以課號計，gain 是評審分數（指名題與純條件題照 run_e2e 的規則）；Precision@10 的 hit 是符合硬條件；MRR@10 只算指名題；偏好對齊@5 是有偏好的題目前 5 名的面向分數。顯著性用 `scripts.v5.significance`（配對 bootstrap 95% CI、randomization p）。
 
 **評鑑面向重抽**（gemma4:12b，`extract_aspects` 預設 3 則以上、最多 40 則）
@@ -259,7 +259,7 @@ v4 的結果與待辦見 `docs/v4/REPORT.md` §1、§7.3。v5 處理 v4 留下�
 - LLM 重抽本身的變化很小：10/18 舊檔對今天的舊規則重抽，兩邊都有值的課，各面向數值完全相同 96–99%。
 - 舊規則對新規則（都是今天抽）：有值的課 workload 1,154 → 1,022 門、teaching 1,637 → 1,504、usefulness 1,550 → 1,399、difficulty 1,062 → 958；兩邊都有值的課數值相同 89–95%。差異主要是 130–160 門課失去評鑑面向，原因是它們的評鑑原本都是別的老師的。
 
-**E5 歷屆評鑑只連同一位老師**：同一份規劃快取（hopelab 11/02 版，`gemma4_e4b.open3.rules_rules_u`），舊規則面向對新規則面向。
+**E5 歷屆評鑑只連同一位老師**：同一份規劃快取（<實驗機> 11/02 版，`gemma4_e4b.open3.rules_rules_u`），舊規則面向對新規則面向。
 
 | | 舊規則面向 | 新規則面向 | 差 | 95% CI | p |
 |---|---|---|---|---|---|
@@ -273,12 +273,12 @@ v4 的結果與待辦見 `docs/v4/REPORT.md` §1、§7.3。v5 處理 v4 留下�
 - 判斷靠 nDCG：方向是正的，差 0.002，不顯著。E5 是資料正確性的修正（不再拿別的老師的評鑑描述這位老師），R 子集的排序品質沒有因此變差，也沒有量得到的提升。
 - 10/18 舊檔對今天舊規則重抽，nDCG 差 0.000，LLM 重抽的雜訊對排序可以忽略。
 
-**E4 互動偏好**：同一份面向（新規則），舊規劃快取對新規劃快取。新快取是在 hopelab 用 v5.0 的 `planner_open`（含 interaction）以 e4b 重跑 248 句，`make_plans open` 加 `make_plans rules --policy rules --units`，存成 `gemma4_e4b.open3hl.rules_rules_u.jsonl`，248 句全部成功；舊快取與 maty 的 11/30 版都保留。
+**E4 互動偏好**：同一份面向（新規則），舊規劃快取對新規劃快取。新快取是在 <實驗機> 用 v5.0 的 `planner_open`（含 interaction）以 e4b 重跑 248 句，`make_plans open` 加 `make_plans rules --policy rules --units`，存成 `gemma4_e4b.open3hl.rules_rules_u.jsonl`，248 句全部成功；舊快取與 <第二實驗機> 的 11/30 版都保留。
 
 e4b 每次規劃會不同，新舊快取的差異不只 interaction：
 - 新舊有 67 題的規劃不同。改的欄位（一題可改多欄）：need 25 題、prefs 23、intents 19、named_course 4、must 4、named_teacher 1、must_not 1。
-- maty 11/30 用同一份提示詞跑的快取和這份也有 16 題不同（need 6、prefs 8、intents 2、named_course 1），這是 e4b 本身的隨機性。
-- interaction 出現在新快取的 5 題，舊快取 0 題（maty 11/30 版是其中 4 題，少 r102）。
+- <第二實驗機> 11/30 用同一份提示詞跑的快取和這份也有 16 題不同（need 6、prefs 8、intents 2、named_course 1），這是 e4b 本身的隨機性。
+- interaction 出現在新快取的 5 題，舊快取 0 題（<第二實驗機> 11/30 版是其中 4 題，少 r102）。
 
 整體（176 題）：
 
@@ -306,14 +306,14 @@ interaction 出現的 5 題：
 - e4b 也在不該抽的 r018、r102 抽了 interaction，兩題都變差。r102 問的是老師願不願意回答問題，比較接近 teaching。
 - 5 題太少，做不了顯著性檢定。整體指標的差異在 CI 內，主要來自 67 題規劃的隨機變動，不是 interaction。
 
-**11/30 全部修正合起來**：修正前的程式（cbbaa55，hopelab 11/02 規劃快取，11/02 的 aspect 表）對 v5.0（新規劃快取、新規則面向）：nDCG@10 0.913 → 0.924（+0.011，CI [−0.012, +0.036]，p 0.38）；Precision@10 0.943 → 0.986（+0.043，CI [+0.000, +0.095]）；MRR@10 0.917 → 0.894（−0.023，CI [−0.060, +0.000]）。MRR 的下降在 E4 那組也看得到（−0.014），和規劃快取一起變動，要逐題看是指名漏抽還是 r193 這類計分規則的改變，這次沒有細查。
+**11/30 全部修正合起來**：修正前的程式（cbbaa55，<實驗機> 11/02 規劃快取，11/02 的 aspect 表）對 v5.0（新規劃快取、新規則面向）：nDCG@10 0.913 → 0.924（+0.011，CI [−0.012, +0.036]，p 0.38）；Precision@10 0.943 → 0.986（+0.043，CI [+0.000, +0.095]）；MRR@10 0.917 → 0.894（−0.023，CI [−0.060, +0.000]）。MRR 的下降在 E4 那組也看得到（−0.014），和規劃快取一起變動，要逐題看是指名漏抽還是 r193 這類計分規則的改變，這次沒有細查。
 
 **結論**
 - E5 不傷排序，nDCG 方向為正但不顯著；之後偏好對齊@5 一律用新規則面向計分，舊規則面向的偏好依據裡有別的老師的評鑑。
 - E4 在標準答案要求互動的兩題有作用，但 e4b 會在無關的句子多抽 interaction。要不要在規劃器提示詞把 interaction 的範例收窄（只在提到討論、互動、純講授時用），等使用者決定。
 - §7 的 R 子集 nDCG 0.899（以課程計）和這裡的數字不能直接比：R 集標準答案在 11/29–30 調解過（§8），qrels 也是這次重新匯出。這裡 6 組用同一份 R 集與同一份 qrels（653 組），彼此可比。
 
-檔案在 hopelab `~/workspace/code/nccu-course/pr11/`：面向檔 `st_v50/data/v4/aspects/gemma4_12b.{oldhist,newhist,1018}.jsonl`、規劃快取 `st_v50/data/v4/plans/`、runs 與分數 `b4_out/`（`scores_newhist.json`、`scores_oldhist.json`、`sig_*.md`）、qrels `st_v50/data/v4/rset/r_qrels.jsonl`。
+檔案在 <實驗機> `<實驗目錄>/pr11/`：面向檔 `st_v50/data/v4/aspects/gemma4_12b.{oldhist,newhist,1018}.jsonl`、規劃快取 `st_v50/data/v4/plans/`、runs 與分數 `b4_out/`（`scores_newhist.json`、`scores_oldhist.json`、`sig_*.md`）、qrels `st_v50/data/v4/rset/r_qrels.jsonl`。
 
 ### 還沒做
 

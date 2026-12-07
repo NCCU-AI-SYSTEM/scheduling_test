@@ -89,7 +89,7 @@ CourseLangChain 端要做兩件事：取得 `current` 底下的 `data.sql.gz` �
 
 PostgreSQL 容器只在資料目錄是空的時候執行 `db/init/`，所以換版不能只放新檔再重啟。建議的換版方式：在同一個容器裡建 `academic_next`、匯入、比對 schema_meta 並跑固定查詢，通過後把 `academic` 改名為 `academic_prev`、`academic_next` 改名為 `academic`，再換 `contract.yaml` 並重啟 app；失敗就改名換回。後端每次查詢都重新連線，課表存在記憶體，資料庫裡沒有使用者資料，所以可以整個換掉；中斷時間約為改名加重啟。
 
-這支程式是 CourseLangChain 的 `ops.deploy`（分支 `feat/deploy-release`，用法見該 repo 的 `docs/SETUP.md`）。hopelab 用 114-2 的成品實測：匯入 196 MB 的資料包 8–9 秒；換上第 9 版 contract 後，app 自己的 `check_contract()` 通過；同一版再跑會判定不需更新。另開一個每 0.2 秒查一次 `v4.doc` 的程序跑了 4 分鐘，切換期間 1,175 次查詢只失敗 1 次。`rollback` 正確對調線上和上一版，contract.yaml 也跟著換回。
+這支程式是 CourseLangChain 的 `ops.deploy`（分支 `feat/deploy-release`，用法見該 repo 的 `docs/SETUP.md`）。<實驗機> 用 114-2 的成品實測：匯入 196 MB 的資料包 8–9 秒；換上第 9 版 contract 後，app 自己的 `check_contract()` 通過；同一版再跑會判定不需更新。另開一個每 0.2 秒查一次 `v4.doc` 的程序跑了 4 分鐘，切換期間 1,175 次查詢只失敗 1 次。`rollback` 正確對調線上和上一版，contract.yaml 也跟著換回。
 
 排程建議：選課期間每天凌晨一次，因為課程異動多；其他時間每週一次。步驟 0' 每學期評鑑公布後由維護者手動跑一次。
 
@@ -102,7 +102,7 @@ PostgreSQL 容器只在資料目錄是空的時候執行 `db/init/`，所以換�
 | 搜尋（`pipeline`、`planner`、`access`、`identity`、`assessment`、`present`、`pg_backend`、`struct_store`） | scheduling_test | CourseLangChain，取代 `tools/retrieve.py` |
 | 評估（R 子集、評審、`run_e2e`） | scheduling_test | 留在原地，從 `releases/<學期>/course_struct.db` 或 PostgreSQL 讀資料 |
 
-## 試跑（2026/11/02，hopelab，114-2）
+## 試跑（2026/11/02，<實驗機>，114-2）
 
 `prep.release build` 從完整的爬蟲檔（101,883 列課程）跑到輸出，共 3.5 分鐘：v4 20 秒、pgloader 4 秒、embed 115 秒、dump 48 秒，其餘每步數秒。成品 `data.sql.gz` 196 MB。
 

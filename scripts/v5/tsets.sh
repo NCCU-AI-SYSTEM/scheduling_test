@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # T1 and T2 drafts, then planners on T1.
-#   cd ~/workspace/code/nccu-course/v5 && nohup bash scripts/v5/tsets.sh > logs/tsets.out 2>&1 &
+#   (from the repo root) nohup bash scripts/v5/tsets.sh > logs/tsets.out 2>&1 &
 cd "$(dirname "$0")/../.." || exit 1
 PY=.venv/bin/python
 stamp() { echo "[$(date +%H:%M)] $*" >> logs/tsets.log; }

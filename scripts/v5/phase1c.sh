@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # v5 phase 1c: open planner v2 (named example restored, 05:27) on the R-set and on T1 / T1b.
-#   cd ~/workspace/code/nccu-course/v5 && nohup bash scripts/v5/phase1c.sh > logs/phase1c.out 2>&1 &
+#   (from the repo root) nohup bash scripts/v5/phase1c.sh > logs/phase1c.out 2>&1 &
 cd "$(dirname "$0")/../.." || exit 1
 LOG=logs/phase1c.log
 PY=.venv/bin/python

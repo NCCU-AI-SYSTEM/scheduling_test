@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Is v4 ready to run from a release alone? On hopelab, against the release in CourseDataPrep's database.
+# Is v4 ready to run from a release alone? On the experiment machine, against the release in CourseDataPrep's database.
 #   bash scripts/v4/runs/port_readiness.sh
 cd "$(dirname "$0")/../../.."
 LOG=logs/port_readiness.log
