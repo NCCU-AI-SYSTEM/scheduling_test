@@ -1,6 +1,6 @@
 """Per-call latency of BM25 and dense in PostgreSQL, unmasked and masked, repeated to see warm-up.
 
-  V4_PG_DSN=... V4_PG_DOC=v4.doc V4_PG_SESSION=v4.doc_session python -m scripts.v4.analysis.pg_latency_check
+  V4_PG_DSN=... V4_PG_DOC=course_struct.doc V4_PG_SESSION=course_struct.doc_session python -m scripts.v4.analysis.pg_latency_check
 """
 
 from __future__ import annotations

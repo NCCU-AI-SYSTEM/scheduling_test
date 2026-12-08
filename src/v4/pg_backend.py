@@ -16,7 +16,8 @@ BM25 variants, one bm25 index over three columns so each can be queried on its o
   V4_PG_DSN=postgresql://postgres:postgres@127.0.0.1:5434/v4
 
 Ranking and conditions also run against a CourseDataPrep release (prep.load_v4 builds the same
-columns): V4_PG_DOC=v4.doc V4_PG_SESSION=v4.doc_session, whitespace tokens only.
+columns): V4_PG_DOC=course_struct.doc V4_PG_SESSION=course_struct.doc_session (v4.* for releases built
+before the rename), whitespace tokens only.
 """
 
 from __future__ import annotations

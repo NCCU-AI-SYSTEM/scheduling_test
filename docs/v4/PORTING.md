@@ -15,6 +15,8 @@
 | 資料預備搬進 CourseDataPrep | 完成，draft PR（CourseDataPrep `feat/v4-dataprep`，2026/11/30）。`src/v4/structured/` 與 build_structured、build_runtime、extract_aspects、verify_structured、prepare_semester（改名 `prep.v4.gate`）搬到 `prep.v4`，來源 v5.0（`2dd2834`）；`prep.release` 不再依賴這個 repo（`V4_REPO` 拿掉）；LLM 改由 `models.yaml` 選；`EMBED_DEVICE=auto`。完整 release 與 115-1 成品的比對待 GPU 機器 | 第 3 節 |
 | 查詢端搬進後端 | 未開始 | 第 3 節 |
 
+之後的成品把 PostgreSQL schema 改名為 `course_struct`（本文的 `v4` schema 指改名前的成品）。`load_struct_pg` 預設讀 `course_struct`，讀改名前的成品要設 `V4_PG_SCHEMA=v4`。
+
 ## 2. 上線時的行為
 
 部署目標是一台共用的 x86 GPU 主機。2026/11/03 原本寫的 DGX Spark 不再採用。正式環境跑 GPU 設定；同一份程式在沒有可用 GPU 時自動退回 CPU 設定（使用者，2026/11/30）：

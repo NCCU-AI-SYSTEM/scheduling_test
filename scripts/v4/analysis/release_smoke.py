@@ -1,6 +1,6 @@
 """Real questions against a restored release: does the search work from PostgreSQL alone?
 
-  V4_PG_DSN=... V4_PG_DOC=v4.doc V4_PG_SESSION=v4.doc_session python -m scripts.v4.analysis.release_smoke
+  V4_PG_DSN=... V4_PG_DOC=course_struct.doc V4_PG_SESSION=course_struct.doc_session python -m scripts.v4.analysis.release_smoke
 """
 
 from __future__ import annotations
