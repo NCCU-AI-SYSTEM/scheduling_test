@@ -13,6 +13,7 @@ course by course against src/v4/catalog.py in scripts/v4/analysis/check_struct_c
 from __future__ import annotations
 
 import json
+import os
 import re
 import sqlite3
 from collections import defaultdict
@@ -79,8 +80,17 @@ def _vector(text: str) -> np.ndarray:
     return np.array(json.loads(text), dtype=np.float32)
 
 
+def pg_schema() -> str:
+    """The release's PostgreSQL schema: course_struct, or V4_PG_SCHEMA (v4 for releases built before
+    the rename). It is written into SQL text, so only a plain identifier is accepted."""
+    name = os.environ.get("V4_PG_SCHEMA", "course_struct")
+    if not re.fullmatch(r"[a-z_][a-z0-9_]*", name):
+        raise ValueError(f"V4_PG_SCHEMA is not a schema name: {name!r}")
+    return name
+
+
 class _PgCon:
-    """The small part of sqlite3.Connection the loader uses, over one release's v4 schema."""
+    """The small part of sqlite3.Connection the loader uses, over one release's schema."""
 
     def __init__(self, dsn: str):
         import psycopg2
@@ -100,7 +110,7 @@ class _PgCon:
 
 def _tables(con) -> set[str]:
     if isinstance(con, _PgCon):
-        return {r[0] for r in con.execute("SELECT tablename FROM pg_tables WHERE schemaname = 'v4'")}
+        return {r[0] for r in con.execute("SELECT tablename FROM pg_tables WHERE schemaname = ?", (pg_schema(),))}
     return {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
 
 
@@ -236,15 +246,17 @@ def load_struct(db: Path = STRUCT_DB, include_cancelled: bool = False,
 
 
 def load_struct_pg(dsn: str, include_cancelled: bool = False, embedding_models: tuple[str, ...] = ()) -> StructBundle:
-    """The same bundle from a release's v4 schema (CourseDataPrep prep.load_v4). The schema holds
-    one encoder's vectors in v4.doc; pass embedding_models only when ranking in memory, since
-    PgRanker uses pgvector and does not need them."""
+    """The same bundle from a release's PostgreSQL schema (pg_schema(), loaded by CourseDataPrep).
+    The schema holds one encoder's vectors in its doc table; pass embedding_models only when ranking
+    in memory, since PgRanker uses pgvector and does not need them."""
+    schema = pg_schema()
     con = _PgCon(dsn)
-    (exists,) = con.execute("SELECT to_regclass('v4.course')").fetchone()
+    (exists,) = con.execute(f"SELECT to_regclass('{schema}.course')").fetchone()
     if exists is None:
         con.close()
-        raise FileNotFoundError("no v4 schema in this database: run CourseDataPrep's prep.load_v4 or restore a release")
-    con.execute("SET search_path = v4, public")
+        raise FileNotFoundError(f"no {schema} schema in this database: restore a CourseDataPrep release "
+                                "(releases built before the rename need V4_PG_SCHEMA=v4)")
+    con.execute(f"SET search_path = {schema}, public")
 
     def embeddings(cat: list[CatalogCourse]) -> dict[str, np.ndarray]:
         embs = {}

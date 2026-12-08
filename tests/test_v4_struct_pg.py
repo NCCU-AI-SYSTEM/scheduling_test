@@ -1,4 +1,4 @@
-"""load_struct_pg: the runtime bundle from a release's v4 schema must equal the one from SQLite.
+"""load_struct_pg: the runtime bundle from a release's PostgreSQL schema must equal the one from SQLite.
 
 The parity test needs a database holding the same release as the local course_struct.db:
   V4_PG_PARITY_DSN=postgresql://postgres:postgres@127.0.0.1:5433/academic pytest tests/test_v4_struct_pg.py
@@ -10,7 +10,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from src.v4.struct_store import STRUCT_DB, _pg_sql, _vector, load_struct, load_struct_pg
+from src.v4.struct_store import (STRUCT_DB, _PgCon, _pg_sql, _tables, _vector, load_struct, load_struct_pg,
+                                 pg_schema)
 
 MODEL = "e5-large-instruct"
 
@@ -26,13 +27,24 @@ def test_vector_parses_pgvector_text():
     assert v.dtype == np.float32 and v.tolist() == [0.5, -1.0, 0.25]
 
 
-def test_load_struct_pg_refuses_a_database_without_v4(monkeypatch):
+def _fake_connect(monkeypatch, regclass):
+    """psycopg2.connect replaced by a recorder; to_regclass answers `regclass`, SET search_path stops the load."""
+    seen: list[tuple] = []
+
+    class Stop(Exception):
+        pass
+
     class Cur:
-        def execute(self, *_a):
-            pass
+        def execute(self, sql, params=None):
+            seen.append((sql, params))
+            if sql.startswith("SET search_path"):
+                raise Stop
 
         def fetchone(self):
-            return (None,)
+            return (regclass,)
+
+        def __iter__(self):
+            return iter([("dept",)])
 
         def close(self):
             pass
@@ -49,8 +61,35 @@ def test_load_struct_pg_refuses_a_database_without_v4(monkeypatch):
     import psycopg2
 
     monkeypatch.setattr(psycopg2, "connect", lambda _dsn: Conn())
-    with pytest.raises(FileNotFoundError, match="prep.load_v4"):
+    return seen, Stop
+
+
+@pytest.mark.parametrize("env, schema", [(None, "course_struct"), ("v4", "v4")])
+def test_load_struct_pg_reads_the_configured_schema(monkeypatch, env, schema):
+    monkeypatch.delenv("V4_PG_SCHEMA", raising=False)
+    if env:
+        monkeypatch.setenv("V4_PG_SCHEMA", env)
+    seen, stop = _fake_connect(monkeypatch, regclass=f"{schema}.course")
+    with pytest.raises(stop):
         load_struct_pg("postgresql://unused")
+    assert seen[0][0] == f"SELECT to_regclass('{schema}.course')"
+    assert seen[1][0] == f"SET search_path = {schema}, public"
+    assert _tables(_PgCon("postgresql://unused")) == {"dept"}
+    assert seen[2] == ("SELECT tablename FROM pg_tables WHERE schemaname = %s", (schema,))
+
+
+def test_load_struct_pg_refuses_a_database_without_the_schema(monkeypatch):
+    monkeypatch.delenv("V4_PG_SCHEMA", raising=False)
+    _fake_connect(monkeypatch, regclass=None)
+    with pytest.raises(FileNotFoundError, match="no course_struct schema.*V4_PG_SCHEMA=v4"):
+        load_struct_pg("postgresql://unused")
+
+
+@pytest.mark.parametrize("name", ["", "v4; DROP SCHEMA public", "Course", "4v"])
+def test_pg_schema_rejects_a_name_that_is_not_an_identifier(monkeypatch, name):
+    monkeypatch.setenv("V4_PG_SCHEMA", name)
+    with pytest.raises(ValueError, match="V4_PG_SCHEMA"):
+        pg_schema()
 
 
 @pytest.mark.skipif(not os.environ.get("V4_PG_PARITY_DSN") or not Path(STRUCT_DB).exists(),
